@@ -38,7 +38,7 @@ const QUALITY_LABELS: Record<QualityRequirement, string> = {
 function InferredBadge({ show }: { show: boolean }) {
   if (!show) return null;
   return (
-    <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
+    <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900">
       Inferred
     </span>
   );
@@ -105,18 +105,18 @@ export function WorkloadForm({
   return (
     <section
       aria-labelledby="workload-form-heading"
-      className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+      className="rounded-lg border border-slate-200 bg-white p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
         <div>
           <h2
             id="workload-form-heading"
             className="text-base font-semibold text-slate-900"
           >
-            Workload Lines
+            Workload Configuration
           </h2>
-          <p className="text-xs text-slate-500">
-            Load a 1-click preset or customize your production traffic below.
+          <p className="text-xs text-slate-600">
+            Load a realistic preset or edit your production traffic below.
           </p>
         </div>
 
@@ -127,7 +127,7 @@ export function WorkloadForm({
               type="button"
               onClick={() => applyPreset(preset.id)}
               title={preset.tagline}
-              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-teal-700 hover:bg-teal-50 hover:text-teal-900"
+              className="btn-press min-h-[36px] rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-teal-950 hover:border-teal-700 hover:bg-teal-50 focus:outline-none focus:ring-2 focus:ring-teal-700/30"
             >
               {preset.name}
             </button>
@@ -135,20 +135,15 @@ export function WorkloadForm({
         </div>
       </div>
 
-      <div className="mt-4 space-y-5">
+      {/* Flat hairline-divided rows (no nested cards) */}
+      <div className="divide-y divide-slate-200">
         {lines.map((line, idx) => {
           const inferred = new Set(inferredFields[line.id] ?? []);
           return (
-            <div
-              key={line.id}
-              className="rounded-lg border border-slate-200 bg-slate-50/60 p-4"
-            >
+            <div key={line.id} className="py-5 first:pt-4 last:pb-2">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="flex-1">
-                  <label
-                    htmlFor={`label-${line.id}`}
-                    className="sr-only"
-                  >
+                  <label htmlFor={`label-${line.id}`} className="sr-only">
                     Workload name
                   </label>
                   <input
@@ -156,7 +151,7 @@ export function WorkloadForm({
                     type="text"
                     value={line.label}
                     onChange={(e) => updateLine(idx, "label", e.target.value)}
-                    className="w-full max-w-xs rounded border border-transparent bg-transparent px-1.5 py-0.5 text-sm font-semibold text-slate-900 focus:border-slate-300 focus:bg-white focus:outline-none"
+                    className="w-full max-w-xs rounded border border-transparent bg-transparent px-1.5 py-1 text-sm font-semibold text-slate-900 hover:border-slate-200 focus:border-teal-700 focus:bg-white focus:outline-none"
                   />
                 </div>
                 {lines.length > 1 ? (
@@ -164,14 +159,14 @@ export function WorkloadForm({
                     type="button"
                     onClick={() => removeLine(idx)}
                     aria-label={`Remove ${line.label}`}
-                    className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                    className="btn-press inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-rose-700 hover:bg-rose-50 hover:text-rose-900 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
                 ) : null}
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                 <div>
                   <label
                     htmlFor={`model-${line.id}`}
@@ -184,7 +179,7 @@ export function WorkloadForm({
                     id={`model-${line.id}`}
                     value={line.modelId}
                     onChange={(e) => updateLine(idx, "modelId", e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                    className="mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
                   >
                     {MODEL_CATALOG.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -208,7 +203,7 @@ export function WorkloadForm({
                     onChange={(e) =>
                       updateLine(idx, "taskType", e.target.value as TaskType)
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                    className="mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
                   >
                     {Object.entries(TASK_LABELS).map(([k, v]) => (
                       <option key={k} value={k}>
@@ -236,7 +231,7 @@ export function WorkloadForm({
                         e.target.value as QualityRequirement,
                       )
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                    className="mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
                   >
                     {Object.entries(QUALITY_LABELS).map(([k, v]) => (
                       <option key={k} value={k}>
@@ -266,7 +261,7 @@ export function WorkloadForm({
                         Math.max(1, Number(e.target.value) || 1),
                       )
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                    className="tabular-nums mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
                   />
                 </div>
 
@@ -290,7 +285,7 @@ export function WorkloadForm({
                         Math.max(1, Number(e.target.value) || 1),
                       )
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                    className="tabular-nums mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
                   />
                 </div>
 
@@ -314,16 +309,20 @@ export function WorkloadForm({
                         Math.max(1, Number(e.target.value) || 1),
                       )
                     }
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+                    className="tabular-nums mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
                   />
                 </div>
 
-                <div>
+                <div className="py-1">
                   <label
                     htmlFor={`prefix-${line.id}`}
                     className="block text-xs font-medium text-slate-700"
                   >
-                    Repeated Prefix ({Math.round(line.repeatedPrefixPct * 100)}%)
+                    Repeated Prefix (
+                    <span className="tabular-nums font-mono">
+                      {Math.round(line.repeatedPrefixPct * 100)}%
+                    </span>
+                    )
                     <InferredBadge show={inferred.has("repeatedPrefixPct")} />
                   </label>
                   <input
@@ -339,16 +338,20 @@ export function WorkloadForm({
                         Number(e.target.value) / 100,
                       )
                     }
-                    className="mt-2 w-full accent-teal-700"
+                    className="mt-2.5 h-2 w-full cursor-pointer accent-teal-700"
                   />
                 </div>
 
-                <div>
+                <div className="py-1">
                   <label
                     htmlFor={`batch-${line.id}`}
                     className="block text-xs font-medium text-slate-700"
                   >
-                    Can Wait ≤24h ({Math.round(line.batchablePct * 100)}%)
+                    Can Wait ≤24h (
+                    <span className="tabular-nums font-mono">
+                      {Math.round(line.batchablePct * 100)}%
+                    </span>
+                    )
                     <InferredBadge show={inferred.has("batchablePct")} />
                   </label>
                   <input
@@ -364,7 +367,7 @@ export function WorkloadForm({
                         Number(e.target.value) / 100,
                       )
                     }
-                    className="mt-2 w-full accent-teal-700"
+                    className="mt-2.5 h-2 w-full cursor-pointer accent-teal-700"
                   />
                 </div>
               </div>
@@ -373,11 +376,11 @@ export function WorkloadForm({
         })}
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
         <button
           type="button"
           onClick={addLine}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+          className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Add Workload Line
@@ -387,9 +390,9 @@ export function WorkloadForm({
           type="button"
           onClick={onCalculate}
           disabled={calculating}
-          className="inline-flex items-center justify-center rounded-lg bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 disabled:opacity-60"
+          className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-md bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 disabled:opacity-60"
         >
-          {calculating ? "Auditing..." : "Run Cost Audit →"}
+          {calculating ? "Saving Share Link..." : "Save & Share Audit Link →"}
         </button>
       </div>
     </section>

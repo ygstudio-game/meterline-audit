@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { AuditResult, WorkloadLine } from "@/lib/cost-engine/types";
+import { useEffect, useMemo, useState } from "react";
+import { calculateAudit } from "@/lib/cost-engine";
+import type { WorkloadLine } from "@/lib/cost-engine/types";
 import { WORKLOAD_PRESETS } from "@/lib/intake/presets";
 import { PlainEnglishBox } from "./PlainEnglishBox";
 import { ResultsView } from "./ResultsView";
@@ -22,7 +23,6 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
   >({});
   const [hydrated, setHydrated] = useState(false);
 
-  const [audit, setAudit] = useState<AuditResult | null>(null);
   const [slug, setSlug] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -59,7 +59,10 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
     }
   }, [lines, inferredFields, hydrated]);
 
-  async function runCalculation(targetLines: WorkloadLine[] = lines) {
+  // Instant 60fps deterministic audit preview on load & every edit
+  const liveAudit = useMemo(() => calculateAudit(lines), [lines]);
+
+  async function saveShareableAudit(targetLines: WorkloadLine[] = lines) {
     setCalculating(true);
     setErrorMsg(null);
     try {
@@ -70,13 +73,12 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.error ?? "Calculation failed.");
+        setErrorMsg(data.error ?? "Could not save audit report.");
         return;
       }
-      setAudit(data.audit);
       setSlug(data.slug ?? null);
     } catch {
-      setErrorMsg("Network error running audit. Please try again.");
+      setErrorMsg("Network error saving audit. Please try again.");
     } finally {
       setCalculating(false);
     }
@@ -89,6 +91,7 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
         onExtracted={(newLines, newInferred) => {
           setLines(newLines);
           setInferredFields(newInferred);
+          setSlug(null);
         }}
       />
 
@@ -98,29 +101,27 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
         onChange={(nextLines, nextInferred) => {
           setLines(nextLines);
           setInferredFields(nextInferred);
+          setSlug(null);
         }}
-        onCalculate={() => runCalculation(lines)}
+        onCalculate={() => saveShareableAudit(lines)}
         calculating={calculating}
       />
 
       {errorMsg ? (
-        <p role="alert" className="text-sm font-medium text-rose-700">
+        <p role="alert" className="text-sm font-medium text-rose-800">
           {errorMsg}
         </p>
       ) : null}
 
-      {audit ? (
-        <ResultsView
-          initialLines={lines}
-          initialAudit={audit}
-          slug={slug}
-          onSaveUpdated={async (updatedLines) => {
-            setLines(updatedLines);
-            await runCalculation(updatedLines);
-          }}
-        />
-      ) : null}
+      <ResultsView
+        initialLines={lines}
+        initialAudit={liveAudit}
+        slug={slug}
+        onSaveUpdated={async (updatedLines) => {
+          setLines(updatedLines);
+          await saveShareableAudit(updatedLines);
+        }}
+      />
     </div>
   );
 }
-

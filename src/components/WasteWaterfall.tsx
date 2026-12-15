@@ -22,49 +22,42 @@ export function WasteWaterfall({
     {
       label: "Current Spend",
       amount: baselineMonthlyUsd,
-      delta: 0,
       color: "fill-slate-800",
       isTotal: true,
     },
     {
       label: "1. Model Downgrade",
       amount: levers.downgradeUsd,
-      delta: -levers.downgradeUsd,
       color: "fill-teal-700",
       isTotal: false,
     },
     {
       label: "2. Smart Routing",
       amount: levers.routingUsd,
-      delta: -levers.routingUsd,
       color: "fill-teal-600",
       isTotal: false,
     },
     {
       label: "3. Prompt Caching",
       amount: levers.cachingUsd,
-      delta: -levers.cachingUsd,
       color: "fill-emerald-600",
       isTotal: false,
     },
     {
       label: "4. Batch / Off-Peak",
       amount: levers.batchUsd,
-      delta: -levers.batchUsd,
       color: "fill-emerald-500",
       isTotal: false,
     },
     {
       label: "5. Meterline (-20%)",
       amount: levers.meterlineUsd,
-      delta: -levers.meterlineUsd,
-      color: "fill-cyan-600",
+      color: "fill-cyan-700",
       isTotal: false,
     },
     {
       label: "Optimized Spend",
       amount: finalMonthlyUsd,
-      delta: 0,
       color: "fill-slate-900",
       isTotal: true,
     },
@@ -72,19 +65,17 @@ export function WasteWaterfall({
 
   const barHeight = 24;
   const rowGap = 36;
-  const labelWidth = 148;
-  const chartWidth = 340;
+  const labelWidth = 152;
+  const chartWidth = 330;
   const totalHeight = steps.length * rowGap + 12;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <div className="rounded-lg border border-slate-200 bg-white p-5">
       <div className="mb-3 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-slate-900">
           LLM Waste Waterfall (Sequential, Zero Double-Counting)
         </h3>
-        <span className="font-mono text-xs text-slate-500">
-          $/month
-        </span>
+        <span className="font-mono text-xs text-slate-600">$/month</span>
       </div>
 
       <svg
@@ -97,8 +88,9 @@ export function WasteWaterfall({
           const y = i * rowGap + 8;
           const width = Math.max(
             step.amount > 0 ? 4 : 0,
-            (step.amount / maxVal) * chartWidth,
+            Math.round((step.amount / maxVal) * chartWidth * 10) / 10,
           );
+          const scale = step.amount > 0 ? Math.max(0.015, step.amount / maxVal) : 0;
           return (
             <g key={step.label} transform={`translate(0, ${y})`}>
               <text
@@ -111,15 +103,19 @@ export function WasteWaterfall({
               <rect
                 x={labelWidth}
                 y={0}
-                width={width}
+                width={chartWidth}
                 height={barHeight}
                 rx={4}
-                className={step.color}
+                style={{
+                  transformOrigin: `${labelWidth}px 0px`,
+                  transform: `scaleX(${scale})`,
+                }}
+                className={`bar-smooth ${step.color}`}
               />
               <text
                 x={labelWidth + width + 8}
                 y={16}
-                className="fill-slate-900 font-mono text-[12px] font-semibold"
+                className="tabular-nums fill-slate-900 font-mono text-[12px] font-semibold"
               >
                 {step.isTotal
                   ? fmtUsd(step.amount)
@@ -134,4 +130,3 @@ export function WasteWaterfall({
     </div>
   );
 }
-

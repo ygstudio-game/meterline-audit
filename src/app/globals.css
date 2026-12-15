@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #fafafa;
-  --surface: #ffffff;
-  --ink: #0f172a;
-  --muted: #475569;
-  --border: #e2e8f0;
-  --accent: #0f766e;
-  --accent-ink: #ffffff;
+  --bg: oklch(0.984 0.003 247);
+  --surface: oklch(1 0 0);
+  --ink: oklch(0.208 0.042 265);
+  --muted: oklch(0.446 0.03 256);
+  --border: oklch(0.905 0.013 255);
+  --accent: oklch(0.495 0.095 184);
+  --accent-ink: oklch(1 0 0);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 body {
@@ -16,3 +17,46 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-press {
+  transition:
+    transform 120ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.btn-press:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.bar-smooth {
+  transition: transform 200ms var(--ease-out);
+}
+
+@keyframes subtle-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-enter {
+  animation: subtle-enter 200ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-press,
+  .bar-smooth,
+  .animate-enter {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
