@@ -1,0 +1,209 @@
+"use client";
+
+import { useState } from "react";
+import { Mail, ArrowRight, Bell } from "lucide-react";
+
+interface LeadCaptureCardProps {
+  slug: string | null;
+  monthlySavingsUsd: number;
+}
+
+export function LeadCaptureCard({
+  slug,
+  monthlySavingsUsd,
+}: LeadCaptureCardProps) {
+  const isHighSavings = monthlySavingsUsd >= 1000;
+  const isLowSavings = monthlySavingsUsd < 50;
+
+  const [email, setEmail] = useState("");
+  const [company, setCompany] = useState("");
+  const [role, setRole] = useState("");
+  const [spendBand, setSpendBand] = useState("$1k–$10k/mo");
+  const [submitting, setSubmitting] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!email.trim() || submitting) return;
+    setSubmitting(true);
+    setStatusMsg(null);
+
+    try {
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug,
+          email: email.trim(),
+          company: company.trim() || undefined,
+          role: role.trim() || undefined,
+          monthlySpendBand: spendBand,
+          leadType: isLowSavings ? "price_alert" : "report_save",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setStatusMsg(data.error ?? "Could not save report.");
+        return;
+      }
+      setStatusMsg(
+        data.emailSent
+          ? "Saved! Check your inbox for your report link."
+          : "Report saved! Copy your shareable link above.",
+      );
+    } catch {
+      setStatusMsg("Network error saving lead. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <section
+      aria-labelledby="lead-cta-heading"
+      className={`rounded-xl border p-5 shadow-xs ${
+        isHighSavings
+          ? "border-teal-300 bg-teal-50/70"
+          : "border-slate-200 bg-white"
+      }`}
+    >
+      {isHighSavings ? (
+        <div>
+          <span className="inline-block rounded-full bg-teal-700 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
+            High-Savings Opportunity
+          </span>
+          <h3
+            id="lead-cta-heading"
+            className="mt-2 text-lg font-bold text-slate-900"
+          >
+            Lock in ${Math.round(monthlySavingsUsd).toLocaleString("en-US")}/mo in savings with Meterline
+          </h3>
+          <p className="mt-1 text-xs text-slate-700">
+            Your workload qualifies for Meterline committed-use capacity (20% off list) plus automated session-seam routing. Save this audit and book a 15-min architecture review.
+          </p>
+        </div>
+      ) : isLowSavings ? (
+        <div>
+          <div className="flex items-center gap-2 text-slate-900">
+            <Bell className="h-4 w-4 text-teal-700" aria-hidden="true" />
+            <h3 id="lead-cta-heading" className="text-base font-bold">
+              Your stack is already lean
+            </h3>
+          </div>
+          <p className="mt-1 text-xs text-slate-600">
+            Estimated savings are under $50/mo—we won&apos;t invent fake savings. Leave your email and we&apos;ll notify you when provider prices drop for your stack.
+          </p>
+        </div>
+      ) : (
+        <div>
+          <h3
+            id="lead-cta-heading"
+            className="text-base font-bold text-slate-900"
+          >
+            Email this audit report to yourself or your team
+          </h3>
+          <p className="mt-1 text-xs text-slate-600">
+            Get a permanent link to this breakdown plus the implementation snippet.
+          </p>
+        </div>
+      )}
+
+      <form
+        onSubmit={handleSubmit}
+        className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2"
+      >
+        <div>
+          <label htmlFor="lead-email" className="block text-xs font-medium text-slate-700">
+            Work Email *
+          </label>
+          <input
+            id="lead-email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@company.com"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="lead-company" className="block text-xs font-medium text-slate-700">
+            Company (optional, never shown on public URL)
+          </label>
+          <input
+            id="lead-company"
+            type="text"
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+            placeholder="Acme AI"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="lead-role" className="block text-xs font-medium text-slate-700">
+            Role (optional)
+          </label>
+          <input
+            id="lead-role"
+            type="text"
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            placeholder="Staff Engineer / CTO"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="lead-spend" className="block text-xs font-medium text-slate-700">
+            Monthly LLM Spend Band
+          </label>
+          <select
+            id="lead-spend"
+            value={spendBand}
+            onChange={(e) => setSpendBand(e.target.value)}
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none"
+          >
+            <option value="<$500/mo">&lt;$500/mo</option>
+            <option value="$500–$1k/mo">$500–$1k/mo</option>
+            <option value="$1k–$10k/mo">$1k–$10k/mo</option>
+            <option value="$10k+/mo">$10k+/mo</option>
+          </select>
+        </div>
+
+        <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
+          <span className="text-[11px] text-slate-500">
+            Zero spam. Email &amp; company are stripped from public share links.
+          </span>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
+          >
+            <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+            {submitting
+              ? "Saving..."
+              : isLowSavings
+                ? "Notify Me on Price Drops"
+                : isHighSavings
+                  ? "Email Report & Request Meterline Call"
+                  : "Email Report Link"}
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      </form>
+
+      {statusMsg ? (
+        <p
+          role="status"
+          aria-live="polite"
+          className="mt-3 text-xs font-medium text-teal-800"
+        >
+          {statusMsg}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
