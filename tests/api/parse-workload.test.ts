@@ -13,7 +13,9 @@ describe("Plain-English Intake Parser & Fallback Safety", () => {
       },
     );
     expect(res.fallback).toBe(true);
-    expect(res.reason).toBe("ai_disabled");
+    if (res.fallback) {
+      expect(res.reason).toBe("ai_disabled");
+    }
   });
 
   it("blocks LLM call and returns fallback when daily spend cap ($4.50) is reached", async () => {
@@ -28,7 +30,9 @@ describe("Plain-English Intake Parser & Fallback Safety", () => {
       },
     );
     expect(res.fallback).toBe(true);
-    expect(res.reason).toBe("spend_cap_reached");
+    if (res.fallback) {
+      expect(res.reason).toBe("spend_cap_reached");
+    }
     expect(recordSpend).not.toHaveBeenCalled();
   });
 
@@ -45,7 +49,9 @@ describe("Plain-English Intake Parser & Fallback Safety", () => {
       },
     );
     expect(res.fallback).toBe(true);
-    expect(res.reason).toBe("invalid_output");
+    if (res.fallback) {
+      expect(res.reason).toBe("invalid_output");
+    }
     expect(recordSpend).toHaveBeenCalledTimes(1);
     expect(recordSpend.mock.calls[0][2]).toBeGreaterThan(0);
   });
