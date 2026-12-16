@@ -23,6 +23,7 @@
 - Added `/api/health` diagnostic endpoint, `src/app/icon.svg`, `metadataBase` in `layout.tsx`, and auto-save on lead capture (`LeadCaptureCard.tsx`).
 - Added inline **Shareable report ready** banner with auto-copy + Copy/Open buttons right below `Save & Share Audit Link →` (`WorkloadForm.tsx`).
 - Ran `impeccable` (`detect.mjs` → `[]`), Emil Kowalski motion/a11y polish, 8-point Playwright E2E suite, and Chrome DevTools Browser Subagent Mobile Lighthouse audit (Accessibility `100`, Best Practices `96`, SEO `100`).
+- Restructured the workspace into a 60% Left / 40% Sticky Right layout (`MeterlineClientApp.tsx`, `ResultsView.tsx`), added top-bar `Load Example Workload` + `Share Report` actions, accessible `?` `FieldTooltip` popovers (`WorkloadForm.tsx`), hero `tabular-nums` savings hierarchy, semantic emerald/amber colorize pass, normalized control heights (`36px`/`40px`) and radii (`6px`/`8px`), and interruptible GPU-only row/popover motion (`100ms–180ms` exponential ease-out).
 **Learned:**
 - React 19 hoists `<title>` tags inside `<svg>`, causing hydration error `#418`; removing `<title>` inside `WasteWaterfall.tsx` while keeping `aria-label` resolved it cleanly.
 - LLMs often emit model/task aliases (`"gpt-4"`, `"classification"`, `"high"`) even with strict JSON prompts; adding a deterministic `normalizeLlmExtraction()` layer before `Zod` validation fixed schema rejections.
