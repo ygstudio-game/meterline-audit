@@ -90,7 +90,7 @@ export function PlainEnglishBox({
         />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-zinc-600">
+          <span className="tabular-nums text-xs text-zinc-700">
             {text.length}/1500 chars · Pre-fills the form for review—all math
             stays 100% deterministic.
           </span>

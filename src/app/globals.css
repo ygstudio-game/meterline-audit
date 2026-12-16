@@ -8,7 +8,8 @@
   --border: #e4e4e7;
   --accent: #047857;
   --accent-ink: #ffffff;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out-modal: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-btn: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body {
@@ -23,23 +24,45 @@ body {
 
 .btn-press {
   transition:
-    transform 120ms var(--ease-out),
-    background-color 150ms ease,
-    border-color 150ms ease;
+    transform 100ms var(--ease-out-btn),
+    background-color 120ms var(--ease-out-btn),
+    border-color 120ms var(--ease-out-btn);
 }
 
 .btn-press:active:not(:disabled) {
-  transform: scale(0.98);
+  transform: scale(0.97);
+}
+
+.row-hover {
+  transition:
+    background-color 120ms var(--ease-out-btn),
+    border-color 120ms var(--ease-out-btn);
 }
 
 .bar-smooth {
-  transition: transform 200ms var(--ease-out);
+  transition: transform 180ms var(--ease-out-modal);
 }
 
 @keyframes subtle-enter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-enter {
+  transform-origin: top center;
+  animation: subtle-enter 180ms var(--ease-out-modal) both;
+}
+
+@keyframes row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
   }
   to {
     opacity: 1;
@@ -47,14 +70,43 @@ body {
   }
 }
 
-.animate-enter {
-  animation: subtle-enter 200ms var(--ease-out) both;
+.animate-row-enter {
+  animation: row-enter 160ms var(--ease-out-modal) both;
+}
+
+.row-exit {
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 150ms var(--ease-out-modal),
+    transform 150ms var(--ease-out-modal);
+  pointer-events: none;
+}
+
+@keyframes popover-enter {
+  from {
+    opacity: 0;
+    transform: translateY(2px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-popover {
+  transform-origin: bottom center;
+  animation: popover-enter 160ms var(--ease-out-modal) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .btn-press,
+  .row-hover,
   .bar-smooth,
-  .animate-enter {
+  .animate-enter,
+  .animate-row-enter,
+  .row-exit,
+  .animate-popover {
     animation: none !important;
     transition: none !important;
     transform: none !important;

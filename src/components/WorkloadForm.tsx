@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { Check, Copy, ExternalLink, HelpCircle, Plus, Trash2 } from "lucide-react";
 import { MODEL_CATALOG } from "@/lib/cost-engine/models";
@@ -69,14 +69,14 @@ function FieldTooltip({ label, text }: { label: string; text: string }) {
         onKeyDown={(e) => {
           if (e.key === "Escape") setOpen(false);
         }}
-        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 focus:outline-none focus:ring-2 focus:ring-emerald-700/40"
+        className="inline-flex h-6 w-6 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 focus:outline-none focus:ring-2 focus:ring-emerald-700/40"
       >
         <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
       {open ? (
         <span
           role="tooltip"
-          className="animate-enter absolute bottom-full left-1/2 z-30 mb-1.5 w-60 -translate-x-1/2 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-normal leading-relaxed text-white"
+          className="animate-popover absolute bottom-full left-0 z-30 mb-1.5 w-56 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-normal leading-relaxed text-white sm:left-1/2 sm:w-60 sm:-translate-x-1/2"
         >
           {text}
         </span>
@@ -94,6 +94,13 @@ export function WorkloadForm({
   calculating,
 }: WorkloadFormProps) {
   const [copiedSlug, setCopiedSlug] = useState(false);
+  const [newlyAddedId, setNewlyAddedId] = useState<string | null>(null);
+  const [exitingIds, setExitingIds] = useState<Record<string, boolean>>({});
+  const addTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const latestLinesRef = useRef(lines);
+  latestLinesRef.current = lines;
+  const latestInferredRef = useRef(inferredFields);
+  latestInferredRef.current = inferredFields;
 
   async function copyShareLink() {
     if (!slug) return;
@@ -137,15 +144,31 @@ export function WorkloadForm({
       repeatedPrefixPct: 0.4,
       batchablePct: 0.2,
     };
+    if (addTimerRef.current) clearTimeout(addTimerRef.current);
+    setNewlyAddedId(id);
+    addTimerRef.current = setTimeout(() => {
+      setNewlyAddedId((prev) => (prev === id ? null : prev));
+    }, 180);
     onChange([...lines, next], inferredFields);
   }
 
   function removeLine(idx: number) {
     if (lines.length <= 1) return;
-    onChange(
-      lines.filter((_, i) => i !== idx),
-      inferredFields,
-    );
+    const target = lines[idx];
+    if (!target || exitingIds[target.id]) return;
+    const targetId = target.id;
+    setExitingIds((prev) => ({ ...prev, [targetId]: true }));
+    setTimeout(() => {
+      setExitingIds((prev) => {
+        const next = { ...prev };
+        delete next[targetId];
+        return next;
+      });
+      onChange(
+        latestLinesRef.current.filter((l) => l.id !== targetId),
+        latestInferredRef.current,
+      );
+    }, 150);
   }
 
   function applyPreset(presetId: string) {
@@ -194,8 +217,17 @@ export function WorkloadForm({
       <div className="divide-y divide-zinc-200">
         {lines.map((line, idx) => {
           const inferred = new Set(inferredFields[line.id] ?? []);
+          const rowAnimClass =
+            exitingIds[line.id]
+              ? "row-exit"
+              : newlyAddedId === line.id
+                ? "animate-row-enter"
+                : "";
           return (
-            <div key={line.id} className="py-5 first:pt-4 last:pb-2">
+            <div
+              key={line.id}
+              className={`row-hover py-5 first:pt-4 last:pb-2 ${rowAnimClass}`}
+            >
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div className="flex-1">
                   <label htmlFor={`label-${line.id}`} className="sr-only">

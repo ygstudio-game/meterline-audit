@@ -71,7 +71,7 @@ export default async function PublicReportPage({
           </Link>
 
           <div className="flex items-center gap-3">
-            <span className="hidden text-xs font-medium text-zinc-600 sm:inline">
+            <span className="hidden text-xs font-medium text-zinc-700 sm:inline">
               PII-Free Public Receipt · #{report.slug}
             </span>
             <Link

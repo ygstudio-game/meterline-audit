@@ -87,7 +87,7 @@ export function LeadCaptureCard({
           </span>
           <h3
             id="lead-cta-heading"
-            className="mt-2 text-lg font-bold text-zinc-900"
+            className="tabular-nums mt-2 text-lg font-bold text-zinc-900"
           >
             Lock in ${Math.round(monthlySavingsUsd).toLocaleString("en-US")}/mo
             in savings with Meterline
@@ -106,7 +106,7 @@ export function LeadCaptureCard({
               Your stack is already lean
             </h3>
           </div>
-          <p className="mt-1 text-xs text-zinc-600">
+          <p className="mt-1 text-xs text-zinc-700">
             Estimated savings are under $50/mo—we won&apos;t invent fake
             savings. Leave your email and we&apos;ll notify you when provider
             prices drop for your stack.
@@ -120,7 +120,7 @@ export function LeadCaptureCard({
           >
             Email this audit report to yourself or your team
           </h3>
-          <p className="mt-1 text-xs text-zinc-600">
+          <p className="mt-1 text-xs text-zinc-700">
             Get a permanent link to this breakdown plus the implementation
             snippet.
           </p>
@@ -204,7 +204,7 @@ export function LeadCaptureCard({
         </div>
 
         <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
-          <span className="text-xs text-zinc-600">
+          <span className="text-xs text-zinc-700">
             No spam. Your email and company are never shown on public links.
           </span>
           <button

@@ -89,7 +89,7 @@ export function ModelComparisonTable({
           </thead>
           <tbody className="divide-y divide-zinc-100">
             {lineResult.topThreeModels.map((alt) => (
-              <tr key={alt.model.id}>
+              <tr key={alt.model.id} className="row-hover hover:bg-zinc-50/80">
                 <td className="py-2.5 pr-3 font-medium text-zinc-900">
                   {alt.model.name}
                 </td>
