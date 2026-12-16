@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles, AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import type { WorkloadLine } from "@/lib/cost-engine/types";
 
 interface PlainEnglishBoxProps {
@@ -60,20 +60,17 @@ export function PlainEnglishBox({
   return (
     <section
       aria-labelledby="plain-english-heading"
-      className="rounded-lg border border-slate-200 bg-white p-5"
+      className="rounded-lg border border-zinc-200 bg-white p-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-teal-700" aria-hidden="true" />
-          <h2
-            id="plain-english-heading"
-            className="text-sm font-semibold text-slate-900"
-          >
-            Plain-English Intake (Optional)
-          </h2>
-        </div>
-        <span className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700">
-          {aiEnabled ? "AI Parser Ready" : "Manual Mode (AI Off)"}
+        <h2
+          id="plain-english-heading"
+          className="text-sm font-semibold text-zinc-950"
+        >
+          Describe Your Stack in Plain English
+        </h2>
+        <span className="rounded-md bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-700">
+          {aiEnabled ? "AI Pre-Fill Ready" : "Manual Mode (AI Off)"}
         </span>
       </div>
 
@@ -89,18 +86,18 @@ export function PlainEnglishBox({
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder='e.g. "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."'
-          className="w-full rounded-md border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-700/20 disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-md border border-zinc-300 bg-zinc-50 px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-500 focus:border-emerald-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700/20 disabled:cursor-not-allowed disabled:opacity-60"
         />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-slate-600">
-            {text.length}/1500 chars · Pre-fills fields for review; cost math
-            is 100% deterministic.
+          <span className="text-xs text-zinc-600">
+            {text.length}/1500 chars · Pre-fills the form for review—all math
+            stays 100% deterministic.
           </span>
           <button
             type="submit"
             disabled={!aiEnabled || loading || text.trim().length < 10}
-            className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-md bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Extracting..." : "Extract Fields"}
           </button>

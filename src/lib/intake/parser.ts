@@ -31,7 +31,8 @@ Rules:
 2. Split distinct jobs into separate lines (e.g. support bot vs nightly batch).
 3. repeatedPrefixPct and batchablePct MUST be decimals between 0 and 1 (e.g. 0.7 for 70%).
 4. If token counts, prefix share, or batchable share are not stated, infer conservative defaults and list those exact field names in inferredFields[line.id].
-5. Output ONLY valid JSON: { "lines": [{ "id": "line-1", "label": "...", "modelId": "gpt-6.3-astra", "requestsPerMonth": 40000, "avgInputTokens": 3000, "avgOutputTokens": 400, "taskType": "chat", "qualityRequirement": "good_enough_is_fine", "repeatedPrefixPct": 0.7, "batchablePct": 0 }], "inferredFields": { "line-1": ["avgInputTokens"] } }.`;
+5. If the user text is NOT about an LLM/AI API workload, return {"lines":[],"inferredFields":{}}.
+6. Output ONLY valid JSON: { "lines": [{ "id": "line-1", "label": "...", "modelId": "gpt-6.3-astra", "requestsPerMonth": 40000, "avgInputTokens": 3000, "avgOutputTokens": 400, "taskType": "chat", "qualityRequirement": "good_enough_is_fine", "repeatedPrefixPct": 0.7, "batchablePct": 0 }], "inferredFields": { "line-1": ["avgInputTokens"] } }.`;
 
 export interface ParserDeps {
   aiEnabled?: boolean;
@@ -52,7 +53,7 @@ async function defaultCallGemini(
   model: string,
 ): Promise<{ rawText: string; inputTokens: number; outputTokens: number }> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12_000);
+  const timeout = setTimeout(() => controller.abort(), 20_000);
 
   try {
     const bodyStr = JSON.stringify({

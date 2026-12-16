@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --bg: oklch(0.984 0.003 247);
-  --surface: oklch(1 0 0);
-  --ink: oklch(0.208 0.042 265);
-  --muted: oklch(0.446 0.03 256);
-  --border: oklch(0.905 0.013 255);
-  --accent: oklch(0.495 0.095 184);
-  --accent-ink: oklch(1 0 0);
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --ink: #09090b;
+  --muted: #52525b;
+  --border: #e4e4e7;
+  --accent: #047857;
+  --accent-ink: #ffffff;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 

@@ -22,19 +22,19 @@ export function WasteWaterfall({
     {
       label: "Current Spend",
       amount: baselineMonthlyUsd,
-      color: "fill-slate-800",
+      color: "fill-zinc-800",
       isTotal: true,
     },
     {
       label: "1. Model Downgrade",
       amount: levers.downgradeUsd,
-      color: "fill-teal-700",
+      color: "fill-emerald-700",
       isTotal: false,
     },
     {
       label: "2. Smart Routing",
       amount: levers.routingUsd,
-      color: "fill-teal-600",
+      color: "fill-emerald-600",
       isTotal: false,
     },
     {
@@ -52,13 +52,13 @@ export function WasteWaterfall({
     {
       label: "5. Meterline (-20%)",
       amount: levers.meterlineUsd,
-      color: "fill-cyan-700",
+      color: "fill-emerald-800",
       isTotal: false,
     },
     {
       label: "Optimized Spend",
       amount: finalMonthlyUsd,
-      color: "fill-slate-900",
+      color: "fill-zinc-900",
       isTotal: true,
     },
   ];
@@ -70,12 +70,17 @@ export function WasteWaterfall({
   const totalHeight = steps.length * rowGap + 12;
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-5">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-slate-900">
-          LLM Waste Waterfall (Sequential, Zero Double-Counting)
-        </h3>
-        <span className="font-mono text-xs text-slate-600">$/month</span>
+    <div className="rounded-lg border border-zinc-200 bg-white p-5">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-semibold text-zinc-950">
+            Monthly Savings Breakdown
+          </h3>
+          <p className="text-xs leading-snug text-zinc-700">
+            Applied sequentially so savings never double-count
+          </p>
+        </div>
+        <span className="tabular-nums font-mono text-xs font-medium text-zinc-700">$/month</span>
       </div>
 
       <svg
@@ -96,7 +101,7 @@ export function WasteWaterfall({
               <text
                 x={0}
                 y={16}
-                className="fill-slate-700 text-[12px] font-medium"
+                className="fill-zinc-700 text-[12px] font-medium"
               >
                 {step.label}
               </text>
@@ -115,13 +120,17 @@ export function WasteWaterfall({
               <text
                 x={labelWidth + width + 8}
                 y={16}
-                className="tabular-nums fill-slate-900 font-mono text-[12px] font-semibold"
+                className={`tabular-nums font-mono text-[12px] font-semibold ${
+                  !step.isTotal && step.amount <= 0.01
+                    ? "fill-amber-800"
+                    : "fill-zinc-900"
+                }`}
               >
                 {step.isTotal
                   ? fmtUsd(step.amount)
                   : step.amount > 0.01
                     ? `-${fmtUsd(step.amount)}`
-                    : "$0.00"}
+                    : "$0.00 (unused)"}
               </text>
             </g>
           );

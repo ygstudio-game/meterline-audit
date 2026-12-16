@@ -18,10 +18,10 @@ export function FixSnippetCard({ snippet }: { snippet: FixSnippet }) {
   }
 
   return (
-    <div className="rounded-lg border border-slate-800 bg-slate-950 p-5 text-slate-100">
+    <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-5 text-zinc-100">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="rounded bg-teal-900 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-teal-200">
+          <span className="rounded-md bg-emerald-950 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-emerald-300">
             #1 Lever: {snippet.lever}
           </span>
           <h3 className="mt-1.5 text-sm font-semibold text-white">
@@ -32,7 +32,7 @@ export function FixSnippetCard({ snippet }: { snippet: FixSnippet }) {
         <button
           type="button"
           onClick={handleCopy}
-          className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-100 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500"
+          className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-100 hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
         >
           {copied ? (
             <>
@@ -48,7 +48,7 @@ export function FixSnippetCard({ snippet }: { snippet: FixSnippet }) {
         </button>
       </div>
 
-      <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-md bg-slate-900 p-3 font-mono text-xs leading-relaxed text-slate-200">
+      <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-md bg-zinc-900 p-3 font-mono text-xs leading-relaxed text-zinc-200">
         <code>{snippet.code}</code>
       </pre>
     </div>

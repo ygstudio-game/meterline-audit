@@ -1,11 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Check, Share2, Sparkles } from "lucide-react";
 import { calculateAudit } from "@/lib/cost-engine";
 import type { WorkloadLine } from "@/lib/cost-engine/types";
 import { WORKLOAD_PRESETS } from "@/lib/intake/presets";
 import { PlainEnglishBox } from "./PlainEnglishBox";
-import { ResultsView } from "./ResultsView";
+import {
+  DetailedAuditPanel,
+  StickyReceiptPanel,
+  useAuditSimulator,
+} from "./ResultsView";
 import { WorkloadForm } from "./WorkloadForm";
 
 const STORAGE_KEY = "meterline-audit-state-v1";
@@ -26,6 +31,11 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
   const [slug, setSlug] = useState<string | null>(null);
   const [calculating, setCalculating] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [presetIndex, setPresetIndex] = useState(0);
+  const [exampleLoadedName, setExampleLoadedName] = useState<string | null>(
+    null,
+  );
+  const [topShareCopied, setTopShareCopied] = useState(false);
 
   useEffect(() => {
     try {
@@ -59,8 +69,9 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
     }
   }, [lines, inferredFields, hydrated]);
 
-  // Instant 60fps deterministic audit preview on load & every edit
+  // Instant deterministic audit preview on load & every edit
   const liveAudit = useMemo(() => calculateAudit(lines), [lines]);
+  const simulator = useAuditSimulator(lines, liveAudit);
 
   async function saveShareableAudit(
     targetLines: WorkloadLine[] = lines,
@@ -94,45 +105,171 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
     }
   }
 
+  function handleLoadExample() {
+    const nextIdx = (presetIndex + 1) % WORKLOAD_PRESETS.length;
+    const preset = WORKLOAD_PRESETS[nextIdx];
+    setPresetIndex(nextIdx);
+    setLines(preset.lines.map((l) => ({ ...l })));
+    setInferredFields({});
+    setSlug(null);
+    setExampleLoadedName(preset.name);
+    setTimeout(() => setExampleLoadedName(null), 2200);
+  }
+
+  async function handleTopShare() {
+    if (slug) {
+      if (typeof navigator !== "undefined" && navigator.clipboard) {
+        await navigator.clipboard
+          .writeText(`${window.location.origin}/r/${slug}`)
+          .catch(() => {});
+      }
+      setTopShareCopied(true);
+      setTimeout(() => setTopShareCopied(false), 2000);
+      return;
+    }
+    const nextSlug = await saveShareableAudit(simulator.previewLines);
+    if (nextSlug) {
+      setTopShareCopied(true);
+      setTimeout(() => setTopShareCopied(false), 2000);
+    }
+  }
+
   return (
-    <div className="space-y-6">
-      <PlainEnglishBox
-        aiEnabled={aiEnabled}
-        onExtracted={(newLines, newInferred) => {
-          setLines(newLines);
-          setInferredFields(newInferred);
-          setSlug(null);
-        }}
-      />
+    <>
+      <header className="border-b border-zinc-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-xs bg-emerald-600"
+              aria-hidden="true"
+            />
+            <h1 className="text-lg font-bold tracking-tight text-zinc-950">
+              Meterline Audit
+            </h1>
+            <span className="hidden text-xs text-zinc-600 sm:inline">
+              — LLM Cost Optimizer
+            </span>
+            <span className="hidden rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600 xl:inline">
+              Dec 2026 Rates · Deterministic Math
+            </span>
+          </div>
 
-      <WorkloadForm
-        lines={lines}
-        inferredFields={inferredFields}
-        slug={slug}
-        onChange={(nextLines, nextInferred) => {
-          setLines(nextLines);
-          setInferredFields(nextInferred);
-          setSlug(null);
-        }}
-        onCalculate={() => saveShareableAudit(lines)}
-        calculating={calculating}
-      />
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleLoadExample}
+              className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:border-zinc-400 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-emerald-700/30"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+              {exampleLoadedName
+                ? `Loaded: ${exampleLoadedName}`
+                : "Load Example Workload"}
+            </button>
 
-      {errorMsg ? (
-        <p role="alert" className="text-sm font-medium text-rose-800">
-          {errorMsg}
-        </p>
-      ) : null}
+            <button
+              type="button"
+              onClick={handleTopShare}
+              disabled={calculating}
+              className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-md bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 disabled:opacity-60"
+            >
+              {topShareCopied ? (
+                <>
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  Link Copied
+                </>
+              ) : (
+                <>
+                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  {calculating ? "Saving..." : "Share Report"}
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
 
-      <ResultsView
-        initialLines={lines}
-        initialAudit={liveAudit}
-        slug={slug}
-        onSaveUpdated={async (updatedLines) => {
-          setLines(updatedLines);
-          return saveShareableAudit(updatedLines);
-        }}
-      />
-    </div>
+      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
+        <div className="space-y-5">
+          {/* Mobile-only instant summary strip so savings are visible above the fold */}
+          <div className="flex items-center justify-between rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 lg:hidden">
+            <div>
+              <span className="block text-xs font-semibold uppercase tracking-wide text-emerald-950">
+                Live Audit Preview (Grade {simulator.audit.efficiencyGrade})
+              </span>
+              <span className="tabular-nums font-mono text-base font-bold text-zinc-950">
+                Save ${Math.round(simulator.audit.annualSavingsUsd).toLocaleString("en-US")}/yr
+              </span>
+            </div>
+            <a
+              href="#audit-receipt"
+              className="btn-press inline-flex min-h-[36px] items-center rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"
+            >
+              View Receipt ↓
+            </a>
+          </div>
+
+          {/* 60% Left (Builder + Top-3 Models + Fix + Lead) / 40% Sticky Right (Live Receipt + Waterfall + Simulator) */}
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+            <div className="space-y-5 lg:col-span-7">
+              <PlainEnglishBox
+                aiEnabled={aiEnabled}
+                onExtracted={(newLines, newInferred) => {
+                  setLines(newLines);
+                  setInferredFields(newInferred);
+                  setSlug(null);
+                }}
+              />
+
+              <WorkloadForm
+                lines={lines}
+                inferredFields={inferredFields}
+                slug={slug}
+                onChange={(nextLines, nextInferred) => {
+                  setLines(nextLines);
+                  setInferredFields(nextInferred);
+                  setSlug(null);
+                }}
+                onCalculate={() => saveShareableAudit(lines)}
+                calculating={calculating}
+              />
+
+              {errorMsg ? (
+                <p role="alert" className="text-sm font-medium text-rose-800">
+                  {errorMsg}
+                </p>
+              ) : null}
+
+              <DetailedAuditPanel
+                audit={simulator.audit}
+                slug={slug}
+                onEnsureSaved={() => saveShareableAudit(simulator.previewLines)}
+              />
+            </div>
+
+            <aside
+              id="audit-receipt"
+              aria-label="Live Cost Breakdown"
+              className="lg:sticky lg:top-4 lg:col-span-5"
+            >
+              <StickyReceiptPanel
+                audit={simulator.audit}
+                initialLines={lines}
+                slug={slug}
+                simulator={simulator}
+                onSaveUpdated={async (updatedLines) => {
+                  setLines(updatedLines);
+                  return saveShareableAudit(updatedLines);
+                }}
+              />
+            </aside>
+          </div>
+        </div>
+
+        <footer className="mt-10 border-t border-zinc-200 pt-5 text-xs text-zinc-600">
+          Built by Meterline · No login required · Email &amp; company are
+          stripped from public share links.
+        </footer>
+      </main>
+    </>
   );
 }

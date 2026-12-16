@@ -76,23 +76,23 @@ export function LeadCaptureCard({
       aria-labelledby="lead-cta-heading"
       className={`rounded-lg border p-5 ${
         isHighSavings
-          ? "border-teal-300 bg-teal-50/70"
-          : "border-slate-200 bg-white"
+          ? "border-emerald-300 bg-emerald-50/70"
+          : "border-zinc-200 bg-white"
       }`}
     >
       {isHighSavings ? (
         <div>
-          <span className="inline-block rounded-md bg-teal-800 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white">
+          <span className="inline-block rounded-md bg-emerald-800 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-white">
             High-Savings Opportunity
           </span>
           <h3
             id="lead-cta-heading"
-            className="mt-2 text-lg font-bold text-slate-900"
+            className="mt-2 text-lg font-bold text-zinc-900"
           >
             Lock in ${Math.round(monthlySavingsUsd).toLocaleString("en-US")}/mo
             in savings with Meterline
           </h3>
-          <p className="mt-1 text-xs text-teal-950">
+          <p className="mt-1 text-xs text-emerald-950">
             Your workload qualifies for Meterline committed-use capacity (20%
             off list) plus automated session-seam routing. Save this audit and
             book a 15-min architecture review.
@@ -100,13 +100,13 @@ export function LeadCaptureCard({
         </div>
       ) : isLowSavings ? (
         <div>
-          <div className="flex items-center gap-2 text-slate-900">
-            <Bell className="h-4 w-4 text-teal-700" aria-hidden="true" />
+          <div className="flex items-center gap-2 text-zinc-900">
+            <Bell className="h-4 w-4 text-emerald-700" aria-hidden="true" />
             <h3 id="lead-cta-heading" className="text-base font-bold">
               Your stack is already lean
             </h3>
           </div>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-zinc-600">
             Estimated savings are under $50/mo—we won&apos;t invent fake
             savings. Leave your email and we&apos;ll notify you when provider
             prices drop for your stack.
@@ -116,11 +116,11 @@ export function LeadCaptureCard({
         <div>
           <h3
             id="lead-cta-heading"
-            className="text-base font-bold text-slate-900"
+            className="text-base font-bold text-zinc-900"
           >
             Email this audit report to yourself or your team
           </h3>
-          <p className="mt-1 text-xs text-slate-600">
+          <p className="mt-1 text-xs text-zinc-600">
             Get a permanent link to this breakdown plus the implementation
             snippet.
           </p>
@@ -134,7 +134,7 @@ export function LeadCaptureCard({
         <div>
           <label
             htmlFor="lead-email"
-            className="block text-xs font-medium text-slate-800"
+            className="block text-xs font-medium text-zinc-800"
           >
             Work Email *
           </label>
@@ -145,14 +145,14 @@ export function LeadCaptureCard({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@company.com"
-            className="mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+            className="mt-1 min-h-[40px] w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-500 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
           />
         </div>
 
         <div>
           <label
             htmlFor="lead-company"
-            className="block text-xs font-medium text-slate-800"
+            className="block text-xs font-medium text-zinc-800"
           >
             Company (optional, stripped from public URL)
           </label>
@@ -162,14 +162,14 @@ export function LeadCaptureCard({
             value={company}
             onChange={(e) => setCompany(e.target.value)}
             placeholder="Acme AI"
-            className="mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+            className="mt-1 min-h-[40px] w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-500 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
           />
         </div>
 
         <div>
           <label
             htmlFor="lead-role"
-            className="block text-xs font-medium text-slate-800"
+            className="block text-xs font-medium text-zinc-800"
           >
             Role (optional)
           </label>
@@ -179,14 +179,14 @@ export function LeadCaptureCard({
             value={role}
             onChange={(e) => setRole(e.target.value)}
             placeholder="Staff Engineer / CTO"
-            className="mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+            className="mt-1 min-h-[40px] w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900 placeholder:text-zinc-500 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
           />
         </div>
 
         <div>
           <label
             htmlFor="lead-spend"
-            className="block text-xs font-medium text-slate-800"
+            className="block text-xs font-medium text-zinc-800"
           >
             Monthly LLM Spend Band
           </label>
@@ -194,7 +194,7 @@ export function LeadCaptureCard({
             id="lead-spend"
             value={spendBand}
             onChange={(e) => setSpendBand(e.target.value)}
-            className="mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+            className="mt-1 min-h-[40px] w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
           >
             <option value="<$500/mo">&lt;$500/mo</option>
             <option value="$500–$1k/mo">$500–$1k/mo</option>
@@ -204,13 +204,13 @@ export function LeadCaptureCard({
         </div>
 
         <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
-          <span className="text-xs text-slate-600">
-            Zero spam. Email &amp; company are stripped from public share links.
+          <span className="text-xs text-zinc-600">
+            No spam. Your email and company are never shown on public links.
           </span>
           <button
             type="submit"
             disabled={submitting}
-            className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900 focus:ring-offset-2 disabled:opacity-60"
+            className="btn-press inline-flex min-h-[40px] items-center gap-2 rounded-md bg-zinc-900 px-4 py-2 text-xs font-semibold text-white hover:bg-zinc-800 focus:outline-none focus:ring-2 focus:ring-zinc-900 focus:ring-offset-2 disabled:opacity-60"
           >
             <Mail className="h-3.5 w-3.5" aria-hidden="true" />
             {submitting
@@ -229,7 +229,7 @@ export function LeadCaptureCard({
         <p
           role="status"
           aria-live="polite"
-          className="mt-3 text-xs font-semibold text-teal-900"
+          className="mt-3 text-xs font-semibold text-emerald-900"
         >
           {statusMsg}
         </p>

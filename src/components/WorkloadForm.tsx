@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Copy, ExternalLink, Plus, Trash2 } from "lucide-react";
+import { Check, Copy, ExternalLink, HelpCircle, Plus, Trash2 } from "lucide-react";
 import { MODEL_CATALOG } from "@/lib/cost-engine/models";
 import type {
   QualityRequirement,
@@ -41,8 +41,46 @@ const QUALITY_LABELS: Record<QualityRequirement, string> = {
 function InferredBadge({ show }: { show: boolean }) {
   if (!show) return null;
   return (
-    <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900">
+    <span className="ml-1.5 rounded-md bg-amber-100 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-900">
       Inferred
+    </span>
+  );
+}
+
+function FieldTooltip({ label, text }: { label: string; text: string }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <span
+      className="relative ml-1 inline-flex items-center align-middle"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          setOpen(false);
+        }
+      }}
+    >
+      <button
+        type="button"
+        aria-label={`Explain ${label}`}
+        aria-expanded={open}
+        onClick={() => setOpen((prev) => !prev)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setOpen(false);
+        }}
+        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 focus:outline-none focus:ring-2 focus:ring-emerald-700/40"
+      >
+        <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
+      {open ? (
+        <span
+          role="tooltip"
+          className="animate-enter absolute bottom-full left-1/2 z-30 mb-1.5 w-60 -translate-x-1/2 rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-normal leading-relaxed text-white"
+        >
+          {text}
+        </span>
+      ) : null}
     </span>
   );
 }
@@ -122,17 +160,17 @@ export function WorkloadForm({
   return (
     <section
       aria-labelledby="workload-form-heading"
-      className="rounded-lg border border-slate-200 bg-white p-5"
+      className="rounded-lg border border-zinc-200 bg-white p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-4">
         <div>
           <h2
             id="workload-form-heading"
-            className="text-base font-semibold text-slate-900"
+            className="text-base font-semibold text-zinc-900"
           >
             Workload Configuration
           </h2>
-          <p className="text-xs text-slate-600">
+          <p className="text-xs text-zinc-600">
             Load a realistic preset or edit your production traffic below.
           </p>
         </div>
@@ -144,7 +182,7 @@ export function WorkloadForm({
               type="button"
               onClick={() => applyPreset(preset.id)}
               title={preset.tagline}
-              className="btn-press min-h-[36px] rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-teal-950 hover:border-teal-700 hover:bg-teal-50 focus:outline-none focus:ring-2 focus:ring-teal-700/30"
+              className="btn-press min-h-[36px] rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-emerald-950 hover:border-emerald-700 hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-700/30"
             >
               {preset.name}
             </button>
@@ -153,7 +191,7 @@ export function WorkloadForm({
       </div>
 
       {/* Flat hairline-divided rows (no nested cards) */}
-      <div className="divide-y divide-slate-200">
+      <div className="divide-y divide-zinc-200">
         {lines.map((line, idx) => {
           const inferred = new Set(inferredFields[line.id] ?? []);
           return (
@@ -168,7 +206,7 @@ export function WorkloadForm({
                     type="text"
                     value={line.label}
                     onChange={(e) => updateLine(idx, "label", e.target.value)}
-                    className="w-full max-w-xs rounded border border-transparent bg-transparent px-1.5 py-1 text-sm font-semibold text-slate-900 hover:border-slate-200 focus:border-teal-700 focus:bg-white focus:outline-none"
+                    className="min-h-[36px] w-full max-w-xs rounded-md border border-transparent bg-transparent px-2 py-1.5 text-sm font-semibold text-zinc-900 hover:border-zinc-200 focus:border-emerald-700 focus:bg-white focus:outline-none"
                   />
                 </div>
                 {lines.length > 1 ? (
@@ -183,20 +221,24 @@ export function WorkloadForm({
                 ) : null}
               </div>
 
-              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3.5 bg-zinc-50 p-3.5 sm:grid-cols-2">
                 <div>
                   <label
                     htmlFor={`model-${line.id}`}
-                    className="block text-xs font-medium text-slate-700"
+                    className="block text-xs font-medium text-zinc-800"
                   >
-                    Current Model
+                    Model
+                    <FieldTooltip
+                      label="Model"
+                      text="The LLM currently handling this job."
+                    />
                     <InferredBadge show={inferred.has("modelId")} />
                   </label>
                   <select
                     id={`model-${line.id}`}
                     value={line.modelId}
                     onChange={(e) => updateLine(idx, "modelId", e.target.value)}
-                    className="mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+                    className="mt-1 min-h-[40px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-2 text-xs text-zinc-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
                   >
                     {MODEL_CATALOG.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -209,9 +251,13 @@ export function WorkloadForm({
                 <div>
                   <label
                     htmlFor={`task-${line.id}`}
-                    className="block text-xs font-medium text-slate-700"
+                    className="block text-xs font-medium text-zinc-800"
                   >
-                    Task Type
+                    Workload Type
+                    <FieldTooltip
+                      label="Workload Type"
+                      text="Determines which smaller models can match frontier quality for your use case."
+                    />
                     <InferredBadge show={inferred.has("taskType")} />
                   </label>
                   <select
@@ -220,7 +266,7 @@ export function WorkloadForm({
                     onChange={(e) =>
                       updateLine(idx, "taskType", e.target.value as TaskType)
                     }
-                    className="mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+                    className="mt-1 min-h-[40px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-2 text-xs text-zinc-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
                   >
                     {Object.entries(TASK_LABELS).map(([k, v]) => (
                       <option key={k} value={k}>
@@ -233,9 +279,13 @@ export function WorkloadForm({
                 <div>
                   <label
                     htmlFor={`quality-${line.id}`}
-                    className="block text-xs font-medium text-slate-700"
+                    className="block text-xs font-medium text-zinc-800"
                   >
-                    Quality Requirement
+                    Quality Bar
+                    <FieldTooltip
+                      label="Quality Bar"
+                      text="Controls how aggressively we recommend cheaper or smaller models."
+                    />
                     <InferredBadge show={inferred.has("qualityRequirement")} />
                   </label>
                   <select
@@ -248,7 +298,7 @@ export function WorkloadForm({
                         e.target.value as QualityRequirement,
                       )
                     }
-                    className="mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+                    className="mt-1 min-h-[40px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-2 text-xs text-zinc-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
                   >
                     {Object.entries(QUALITY_LABELS).map(([k, v]) => (
                       <option key={k} value={k}>
@@ -261,9 +311,13 @@ export function WorkloadForm({
                 <div>
                   <label
                     htmlFor={`reqs-${line.id}`}
-                    className="block text-xs font-medium text-slate-700"
+                    className="block text-xs font-medium text-zinc-800"
                   >
-                    Requests / Month
+                    Monthly Requests
+                    <FieldTooltip
+                      label="Monthly Requests"
+                      text="Total API calls per month for this job."
+                    />
                     <InferredBadge show={inferred.has("requestsPerMonth")} />
                   </label>
                   <input
@@ -278,16 +332,20 @@ export function WorkloadForm({
                         Math.max(1, Number(e.target.value) || 1),
                       )
                     }
-                    className="tabular-nums mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+                    className="tabular-nums mt-1 min-h-[40px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-2 font-mono text-xs text-zinc-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor={`in-tok-${line.id}`}
-                    className="block text-xs font-medium text-slate-700"
+                    className="block text-xs font-medium text-zinc-800"
                   >
-                    Avg Input Tokens / Req
+                    Input Tokens / Call
+                    <FieldTooltip
+                      label="Input Tokens per Call"
+                      text="Average prompt + context length sent per request (~4 characters = 1 token)."
+                    />
                     <InferredBadge show={inferred.has("avgInputTokens")} />
                   </label>
                   <input
@@ -302,16 +360,20 @@ export function WorkloadForm({
                         Math.max(1, Number(e.target.value) || 1),
                       )
                     }
-                    className="tabular-nums mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+                    className="tabular-nums mt-1 min-h-[40px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-2 font-mono text-xs text-zinc-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor={`out-tok-${line.id}`}
-                    className="block text-xs font-medium text-slate-700"
+                    className="block text-xs font-medium text-zinc-800"
                   >
-                    Avg Output Tokens / Req
+                    Output Tokens / Call
+                    <FieldTooltip
+                      label="Output Tokens per Call"
+                      text="Average tokens generated in the model's reply per request."
+                    />
                     <InferredBadge show={inferred.has("avgOutputTokens")} />
                   </label>
                   <input
@@ -326,22 +388,37 @@ export function WorkloadForm({
                         Math.max(1, Number(e.target.value) || 1),
                       )
                     }
-                    className="tabular-nums mt-1 min-h-[40px] w-full rounded-md border border-slate-300 bg-white px-2.5 py-2 font-mono text-xs text-slate-900 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+                    className="tabular-nums mt-1 min-h-[40px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-2 font-mono text-xs text-zinc-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
                   />
                 </div>
 
                 <div className="py-1">
                   <label
                     htmlFor={`prefix-${line.id}`}
-                    className="block text-xs font-medium text-slate-700"
+                    className="block text-xs font-medium text-zinc-800"
                   >
                     Repeated Prefix (
                     <span className="tabular-nums font-mono">
                       {Math.round(line.repeatedPrefixPct * 100)}%
                     </span>
                     )
+                    <FieldTooltip
+                      label="Repeated Prefix Percentage"
+                      text="Portion of your input (system prompt, docs, examples) identical across calls. Unlocks 50–90% prompt caching discounts when ≥ 1,024 tokens."
+                    />
                     <InferredBadge show={inferred.has("repeatedPrefixPct")} />
                   </label>
+                  <p
+                    className={`mt-0.5 text-xs ${
+                      line.repeatedPrefixPct === 0
+                        ? "font-medium text-amber-800"
+                        : "text-zinc-700"
+                    }`}
+                  >
+                    {line.repeatedPrefixPct === 0
+                      ? "Missed lever: 0% cached prefix (enable if system prompt repeats)"
+                      : "Reused system prompt & docs (prompt caching)"}
+                  </p>
                   <input
                     id={`prefix-${line.id}`}
                     type="range"
@@ -355,22 +432,37 @@ export function WorkloadForm({
                         Number(e.target.value) / 100,
                       )
                     }
-                    className="mt-2.5 h-2 w-full cursor-pointer accent-teal-700"
+                    className="mt-2 h-2 w-full cursor-pointer accent-emerald-700"
                   />
                 </div>
 
                 <div className="py-1">
                   <label
                     htmlFor={`batch-${line.id}`}
-                    className="block text-xs font-medium text-slate-700"
+                    className="block text-xs font-medium text-zinc-800"
                   >
                     Can Wait ≤24h (
                     <span className="tabular-nums font-mono">
                       {Math.round(line.batchablePct * 100)}%
                     </span>
                     )
+                    <FieldTooltip
+                      label="Batchable Percentage"
+                      text="Share of calls that don't need an instant reply (e.g. nightly tagging, evals). Qualifies for 50% Batch or Off-Peak pricing."
+                    />
                     <InferredBadge show={inferred.has("batchablePct")} />
                   </label>
+                  <p
+                    className={`mt-0.5 text-xs ${
+                      line.batchablePct === 0
+                        ? "font-medium text-amber-800"
+                        : "text-zinc-700"
+                    }`}
+                  >
+                    {line.batchablePct === 0
+                      ? "Missed lever: 0% batchable (async jobs save 50%)"
+                      : "Async jobs eligible for 50% batch discount"}
+                  </p>
                   <input
                     id={`batch-${line.id}`}
                     type="range"
@@ -384,7 +476,7 @@ export function WorkloadForm({
                         Number(e.target.value) / 100,
                       )
                     }
-                    className="mt-2.5 h-2 w-full cursor-pointer accent-teal-700"
+                    className="mt-2 h-2 w-full cursor-pointer accent-emerald-700"
                   />
                 </div>
               </div>
@@ -393,11 +485,11 @@ export function WorkloadForm({
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-4">
         <button
           type="button"
           onClick={addLine}
-          className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400"
+          className="btn-press inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3.5 py-2 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-400"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Add Workload Line
@@ -407,9 +499,9 @@ export function WorkloadForm({
           type="button"
           onClick={onCalculate}
           disabled={calculating}
-          className="btn-press inline-flex min-h-[44px] items-center justify-center rounded-md bg-teal-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2 disabled:opacity-60"
+          className="btn-press inline-flex min-h-[40px] items-center justify-center rounded-md bg-emerald-700 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 disabled:opacity-60"
         >
-          {calculating ? "Saving Share Link..." : "Save & Share Audit Link →"}
+          {calculating ? "Saving Share Link..." : "Save & Copy Share Link →"}
         </button>
       </div>
 
@@ -417,13 +509,13 @@ export function WorkloadForm({
         <div
           role="status"
           aria-live="polite"
-          className="animate-enter mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-teal-300 bg-teal-50 px-4 py-3 text-xs text-teal-950"
+          className="animate-enter mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs text-emerald-950"
         >
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold">Shareable report ready:</span>
             <Link
               href={`/r/${slug}`}
-              className="font-mono font-semibold text-teal-900 underline"
+              className="font-mono font-semibold text-emerald-900 underline"
             >
               /r/{slug}
             </Link>
@@ -432,7 +524,7 @@ export function WorkloadForm({
             <button
               type="button"
               onClick={copyShareLink}
-              className="btn-press inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-teal-700 bg-white px-3 py-1 font-semibold text-teal-950 hover:bg-teal-100"
+              className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-emerald-700 bg-white px-3 py-1.5 font-semibold text-emerald-950 hover:bg-emerald-100"
             >
               {copiedSlug ? (
                 <>
@@ -448,7 +540,7 @@ export function WorkloadForm({
             </button>
             <Link
               href={`/r/${slug}`}
-              className="btn-press inline-flex min-h-[34px] items-center gap-1 rounded-md bg-teal-800 px-3 py-1 font-semibold text-white hover:bg-teal-900"
+              className="btn-press inline-flex min-h-[36px] items-center gap-1 rounded-md bg-emerald-800 px-3 py-1.5 font-semibold text-white hover:bg-emerald-900"
             >
               Open
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
