@@ -8,6 +8,7 @@ import type { AuditResult, WorkloadLine } from "@/lib/cost-engine/types";
 import { FixSnippetCard } from "./FixSnippetCard";
 import { LeadCaptureCard } from "./LeadCaptureCard";
 import { ModelComparisonTable } from "./ModelComparisonTable";
+import { SpotCheckCard } from "./SpotCheckCard";
 import { WasteWaterfall } from "./WasteWaterfall";
 
 function fmtUsd(val: number): string {
@@ -338,6 +339,15 @@ export function DetailedAuditPanel({
       </div>
 
       <FixSnippetCard snippet={audit.topFixSnippet} />
+
+      {!isPublicShare && audit.lines[0] ? (
+        <SpotCheckCard
+          currentModelId={audit.lines[0].currentModel.id}
+          currentModelName={audit.lines[0].currentModel.name}
+          recommendedModelId={audit.lines[0].recommendedModel.id}
+          recommendedModelName={audit.lines[0].recommendedModel.name}
+        />
+      ) : null}
 
       {!isPublicShare ? (
         <LeadCaptureCard

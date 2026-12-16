@@ -1,47 +1,17 @@
 import nodemailer from "nodemailer";
 import { Resend } from "resend";
 
-export interface SendReportEmailParams {
-  to: string;
-  reportUrl: string;
-  annualSavingsUsd: number;
-  efficiencyGrade: string;
-}
-
-export async function sendReportEmail({
+async function deliverEmail({
   to,
-  reportUrl,
-  annualSavingsUsd,
-  efficiencyGrade,
-}: SendReportEmailParams): Promise<"sent" | "skipped" | "failed"> {
-  const savingsStr = `$${Math.round(annualSavingsUsd).toLocaleString("en-US")}`;
-  const subject = `Your Meterline Audit Report: ${savingsStr}/yr potential savings (Grade ${efficiencyGrade})`;
-  const text = [
-    `Here is your Meterline Audit report:`,
-    ``,
-    `Estimated Annual Savings: ${savingsStr}/yr`,
-    `API Efficiency Grade: ${efficiencyGrade}`,
-    `View & share your report: ${reportUrl}`,
-    ``,
-    `— Meterline Audit`,
-  ].join("\n");
-
-  const html = `
-    <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;color:#0f172a">
-      <h2 style="margin-bottom:8px">Meterline Audit Report</h2>
-      <p style="color:#475569;font-size:14px">
-        Your deterministic 5-stage LLM cost audit is ready.
-      </p>
-      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin:16px 0">
-        <div style="font-size:12px;color:#64748b;text-transform:uppercase">Estimated Annual Savings</div>
-        <div style="font-size:28px;font-weight:700;color:#0f766e">${savingsStr}/yr</div>
-        <div style="font-size:13px;color:#334155;margin-top:4px">API Efficiency Grade: <strong>${efficiencyGrade}</strong></div>
-      </div>
-      <a href="${reportUrl}" style="display:inline-block;background:#0f766e;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:600;font-size:14px">
-        Open Shareable Report →
-      </a>
-    </div>
-  `;
+  subject,
+  text,
+  html,
+}: {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+}): Promise<"sent" | "skipped" | "failed"> {
 
   // Option 1: Gmail OAuth2 + Nodemailer
   if (
@@ -126,4 +96,96 @@ export async function sendReportEmail({
   }
 
   return "skipped";
+}
+
+export interface SendReportEmailParams {
+  to: string;
+  reportUrl: string;
+  annualSavingsUsd: number;
+  efficiencyGrade: string;
+}
+
+export async function sendReportEmail({
+  to,
+  reportUrl,
+  annualSavingsUsd,
+  efficiencyGrade,
+}: SendReportEmailParams): Promise<"sent" | "skipped" | "failed"> {
+  const savingsStr = `$${Math.round(annualSavingsUsd).toLocaleString("en-US")}`;
+  const subject = `Your Meterline Audit Report: ${savingsStr}/yr potential savings (Grade ${efficiencyGrade})`;
+  const text = [
+    `Here is your Meterline Audit report:`,
+    ``,
+    `Estimated Annual Savings: ${savingsStr}/yr`,
+    `API Efficiency Grade: ${efficiencyGrade}`,
+    `View & share your report: ${reportUrl}`,
+    ``,
+    `— Meterline Audit`,
+  ].join("\n");
+
+  const html = `
+    <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;color:#0f172a">
+      <h2 style="margin-bottom:8px">Meterline Audit Report</h2>
+      <p style="color:#475569;font-size:14px">
+        Your deterministic 5-stage LLM cost audit is ready.
+      </p>
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin:16px 0">
+        <div style="font-size:12px;color:#64748b;text-transform:uppercase">Estimated Annual Savings</div>
+        <div style="font-size:28px;font-weight:700;color:#047857">${savingsStr}/yr</div>
+        <div style="font-size:13px;color:#334155;margin-top:4px">API Efficiency Grade: <strong>${efficiencyGrade}</strong></div>
+      </div>
+      <a href="${reportUrl}" style="display:inline-block;background:#047857;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:600;font-size:14px">
+        Open Shareable Report →
+      </a>
+    </div>
+  `;
+
+  return deliverEmail({ to, subject, text, html });
+}
+
+export interface SendPriceAlertParams {
+  to: string;
+  reportUrl: string;
+  previousOptimizedMonthlyUsd: number;
+  newOptimizedMonthlyUsd: number;
+  newAnnualSavingsUsd: number;
+}
+
+export async function sendPriceAlertEmail({
+  to,
+  reportUrl,
+  previousOptimizedMonthlyUsd,
+  newOptimizedMonthlyUsd,
+  newAnnualSavingsUsd,
+}: SendPriceAlertParams): Promise<"sent" | "skipped" | "failed"> {
+  const prevStr = `$${Math.round(previousOptimizedMonthlyUsd).toLocaleString("en-US")}`;
+  const nextStr = `$${Math.round(newOptimizedMonthlyUsd).toLocaleString("en-US")}`;
+  const annualStr = `$${Math.round(newAnnualSavingsUsd).toLocaleString("en-US")}`;
+  const subject = `Meterline Price Alert: Optimized spend moved from ${prevStr}/mo to ${nextStr}/mo`;
+  const text = [
+    `Provider rates changed for one or more models in your saved Meterline Audit:`,
+    ``,
+    `Previous Optimized Spend: ${prevStr}/mo`,
+    `Updated Optimized Spend: ${nextStr}/mo`,
+    `New Annual Savings: ${annualStr}/yr`,
+    `Open updated report: ${reportUrl}`,
+  ].join("\n");
+
+  const html = `
+    <div style="font-family:system-ui,sans-serif;max-width:520px;margin:0 auto;color:#09090b">
+      <h2 style="margin-bottom:8px">Provider Price-Change Alert</h2>
+      <p style="color:#52525b;font-size:14px">
+        We re-ran your saved Meterline Audit against updated provider pricing.
+      </p>
+      <div style="background:#fafafa;border:1px solid #e4e4e7;border-radius:8px;padding:16px;margin:16px 0">
+        <div style="font-size:13px;color:#52525b">Optimized Monthly Spend: <strong>${prevStr}/mo → ${nextStr}/mo</strong></div>
+        <div style="font-size:22px;font-weight:700;color:#047857;margin-top:6px">New Annual Savings: ${annualStr}/yr</div>
+      </div>
+      <a href="${reportUrl}" style="display:inline-block;background:#047857;color:#fff;text-decoration:none;padding:10px 18px;border-radius:6px;font-weight:600;font-size:14px">
+        View Updated Report →
+      </a>
+    </div>
+  `;
+
+  return deliverEmail({ to, subject, text, html });
 }
