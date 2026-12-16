@@ -32,8 +32,8 @@ export async function POST(req: Request) {
 
   const ipHash = hashIp(extractClientIp(req.headers));
   const [shortWin, dailyWin] = await Promise.all([
-    checkAndConsumeRateLimit(ipHash, "parse_15m", 5, 15 * 60 * 1000),
-    checkAndConsumeRateLimit(ipHash, "parse_24h", 20, 24 * 60 * 60 * 1000),
+    checkAndConsumeRateLimit(ipHash, "parse_15m", 15, 15 * 60 * 1000),
+    checkAndConsumeRateLimit(ipHash, "parse_24h", 60, 24 * 60 * 60 * 1000),
   ]);
 
   if (!shortWin.allowed || !dailyWin.allowed) {

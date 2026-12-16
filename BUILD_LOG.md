@@ -15,3 +15,18 @@
 - Hit an npm transitive `@babel/helpers@^7.29.20` resolution error; resolved cleanly with an `overrides` pin to `7.29.19` and `next@15.5.29`.
 **Tomorrow:**
 - Provision Neon Postgres (`DATABASE_URL`), configure `.env.local`, push Drizzle schema (`npx drizzle-kit push`), deploy preview to Vercel, and begin outreach for the 3 real customer interviews.
+
+## Day 2 — 2026-12-16
+**Hours worked:** 4
+**Shipped today:**
+- Wired Neon Serverless Postgres (`npx drizzle-kit push`), Gmail OAuth2 + Nodemailer email delivery (`send-report.ts`), and native Gemini `generateContent` REST intake (`parser.ts` with 503 retry + alias normalization).
+- Added `/api/health` diagnostic endpoint, `src/app/icon.svg`, `metadataBase` in `layout.tsx`, and auto-save on lead capture (`LeadCaptureCard.tsx`).
+- Added inline **Shareable report ready** banner with auto-copy + Copy/Open buttons right below `Save & Share Audit Link →` (`WorkloadForm.tsx`).
+- Ran `impeccable` (`detect.mjs` → `[]`), Emil Kowalski motion/a11y polish, 8-point Playwright E2E suite, and Chrome DevTools Browser Subagent Mobile Lighthouse audit (Accessibility `100`, Best Practices `96`, SEO `100`).
+**Learned:**
+- React 19 hoists `<title>` tags inside `<svg>`, causing hydration error `#418`; removing `<title>` inside `WasteWaterfall.tsx` while keeping `aria-label` resolved it cleanly.
+- LLMs often emit model/task aliases (`"gpt-4"`, `"classification"`, `"high"`) even with strict JSON prompts; adding a deterministic `normalizeLlmExtraction()` layer before `Zod` validation fixed schema rejections.
+**Stuck on:**
+- System-level `OPENAI_API_KEY` on Windows shadowed `.env.local`; fixed by prioritizing `GEMINI_API_KEY` in `parser.ts` when set.
+**Tomorrow:**
+- Deploy to Vercel with production environment variables, verify live Vercel URL + OG card, and draft `ARCHITECTURE.md` + `LANDING_COPY.md`.

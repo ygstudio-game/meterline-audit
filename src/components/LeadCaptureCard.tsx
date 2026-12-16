@@ -6,11 +6,13 @@ import { Mail, ArrowRight, Bell } from "lucide-react";
 interface LeadCaptureCardProps {
   slug: string | null;
   monthlySavingsUsd: number;
+  onEnsureSaved?: () => Promise<string | null>;
 }
 
 export function LeadCaptureCard({
   slug,
   monthlySavingsUsd,
+  onEnsureSaved,
 }: LeadCaptureCardProps) {
   const isHighSavings = monthlySavingsUsd >= 1000;
   const isLowSavings = monthlySavingsUsd < 50;
@@ -29,11 +31,22 @@ export function LeadCaptureCard({
     setStatusMsg(null);
 
     try {
+      let targetSlug = slug;
+      if (!targetSlug && onEnsureSaved) {
+        targetSlug = await onEnsureSaved();
+      }
+      if (!targetSlug) {
+        setStatusMsg(
+          "Preview saved locally. Connect Neon DATABASE_URL to generate shareable report links.",
+        );
+        return;
+      }
+
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          slug,
+          slug: targetSlug,
           email: email.trim(),
           company: company.trim() || undefined,
           role: role.trim() || undefined,

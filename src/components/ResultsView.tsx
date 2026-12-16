@@ -15,7 +15,7 @@ interface ResultsViewProps {
   initialAudit: AuditResult;
   slug: string | null;
   isPublicShare?: boolean;
-  onSaveUpdated?: (lines: WorkloadLine[]) => Promise<void>;
+  onSaveUpdated?: (lines: WorkloadLine[]) => Promise<string | null>;
 }
 
 function fmtUsd(val: number): string {
@@ -76,7 +76,7 @@ export function ResultsView({
   }
 
   return (
-    <div className="animate-enter space-y-6">
+    <div className="space-y-6">
       {/* Headline Receipt Banner */}
       <section
         aria-label="Audit Summary"
@@ -110,7 +110,7 @@ export function ResultsView({
                 {fmtUsd(audit.annualSavingsUsd)}/yr
               </p>
               <p className="mt-0.5 text-xs text-slate-600">
-                {Math.round(audit.savingsPct * 100)}% reduction (incl. Meterline 20%)
+                {(audit.savingsPct * 100).toFixed(1)}% reduction (incl. Meterline 20%)
               </p>
             </div>
           </div>
@@ -274,6 +274,9 @@ export function ResultsView({
         <LeadCaptureCard
           slug={slug}
           monthlySavingsUsd={audit.totalMonthlySavingsUsd}
+          onEnsureSaved={
+            onSaveUpdated ? () => onSaveUpdated(previewLines) : undefined
+          }
         />
       ) : null}
     </div>

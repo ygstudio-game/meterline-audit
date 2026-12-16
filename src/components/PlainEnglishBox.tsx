@@ -83,7 +83,7 @@ export function PlainEnglishBox({
         </label>
         <textarea
           id="plain-english-input"
-          rows={3}
+          rows={4}
           maxLength={1500}
           disabled={!aiEnabled || loading}
           value={text}

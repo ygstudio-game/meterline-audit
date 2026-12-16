@@ -43,7 +43,41 @@ export async function sendReportEmail({
     </div>
   `;
 
-  // Option 1: Nodemailer SMTP (Gmail App Password) — delivers to any recipient without custom domain
+  // Option 1: Gmail OAuth2 + Nodemailer
+  if (
+    process.env.EMAIL_SENDER_ADDRESS &&
+    process.env.GOOGLE_CLIENT_ID &&
+    process.env.GOOGLE_CLIENT_SECRET &&
+    process.env.GOOGLE_REFRESH_TOKEN
+  ) {
+    try {
+      const transporter = nodemailer.createTransport({
+        service: "gmail",
+        auth: {
+          type: "OAuth2",
+          user: process.env.EMAIL_SENDER_ADDRESS,
+          clientId: process.env.GOOGLE_CLIENT_ID,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+          refreshToken: process.env.GOOGLE_REFRESH_TOKEN,
+        },
+      });
+      await transporter.sendMail({
+        from:
+          process.env.EMAIL_FROM ??
+          `Meterline Audit <${process.env.EMAIL_SENDER_ADDRESS}>`,
+        to,
+        subject,
+        text,
+        html,
+      });
+      return "sent";
+    } catch (err) {
+      console.error("Gmail OAuth2 email failed:", err);
+      return "failed";
+    }
+  }
+
+  // Option 2: Nodemailer SMTP (App Password)
   if (process.env.SMTP_USER && process.env.SMTP_PASS) {
     try {
       const transporter = nodemailer.createTransport({
@@ -69,7 +103,7 @@ export async function sendReportEmail({
     }
   }
 
-  // Option 2: Resend API
+  // Option 3: Resend API
   if (process.env.RESEND_API_KEY && process.env.EMAIL_FROM) {
     try {
       const resend = new Resend(process.env.RESEND_API_KEY);
@@ -93,4 +127,3 @@ export async function sendReportEmail({
 
   return "skipped";
 }
-

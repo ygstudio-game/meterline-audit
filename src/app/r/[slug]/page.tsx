@@ -71,7 +71,7 @@ export default async function PublicReportPage({
 
         <Link
           href="/"
-          className="rounded-lg bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800"
+          className="btn-press inline-flex min-h-[40px] items-center rounded-md bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-2"
         >
           Audit Your Own Stack →
         </Link>

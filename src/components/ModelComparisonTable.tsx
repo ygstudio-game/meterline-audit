@@ -43,11 +43,11 @@ export function ModelComparisonTable({
       <div className="mt-4 overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-slate-200 text-slate-500">
-              <th className="py-2 pr-3 font-medium">Top 3 Eligible Models</th>
-              <th className="py-2 pr-3 font-medium">Tier</th>
-              <th className="py-2 pr-3 font-medium">Base Cost / Mo</th>
-              <th className="py-2 font-medium">Trade-off</th>
+            <tr className="border-b border-slate-200 text-slate-600">
+              <th scope="col" className="py-2 pr-3 font-medium">Top 3 Eligible Models</th>
+              <th scope="col" className="py-2 pr-3 font-medium">Tier</th>
+              <th scope="col" className="py-2 pr-3 font-medium">Base Cost / Mo</th>
+              <th scope="col" className="py-2 font-medium">Trade-off</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">

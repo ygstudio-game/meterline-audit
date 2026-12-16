@@ -15,6 +15,9 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://meterline-audit.vercel.app",
+  ),
   title: "Meterline Audit — Free LLM Cost Optimizer",
   description:
     "Diagnose your LLM API spend in 30 seconds. See exact savings from model downgrades, routing, prompt caching, batching, and committed capacity.",

@@ -62,7 +62,9 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
   // Instant 60fps deterministic audit preview on load & every edit
   const liveAudit = useMemo(() => calculateAudit(lines), [lines]);
 
-  async function saveShareableAudit(targetLines: WorkloadLine[] = lines) {
+  async function saveShareableAudit(
+    targetLines: WorkloadLine[] = lines,
+  ): Promise<string | null> {
     setCalculating(true);
     setErrorMsg(null);
     try {
@@ -74,11 +76,19 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
       const data = await res.json();
       if (!res.ok) {
         setErrorMsg(data.error ?? "Could not save audit report.");
-        return;
+        return null;
       }
-      setSlug(data.slug ?? null);
+      const nextSlug = (data.slug as string | null) ?? null;
+      setSlug(nextSlug);
+      if (nextSlug && typeof navigator !== "undefined" && navigator.clipboard) {
+        navigator.clipboard
+          .writeText(`${window.location.origin}/r/${nextSlug}`)
+          .catch(() => {});
+      }
+      return nextSlug;
     } catch {
       setErrorMsg("Network error saving audit. Please try again.");
+      return null;
     } finally {
       setCalculating(false);
     }
@@ -98,6 +108,7 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
       <WorkloadForm
         lines={lines}
         inferredFields={inferredFields}
+        slug={slug}
         onChange={(nextLines, nextInferred) => {
           setLines(nextLines);
           setInferredFields(nextInferred);
@@ -119,7 +130,7 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
         slug={slug}
         onSaveUpdated={async (updatedLines) => {
           setLines(updatedLines);
-          await saveShareableAudit(updatedLines);
+          return saveShareableAudit(updatedLines);
         }}
       />
     </div>

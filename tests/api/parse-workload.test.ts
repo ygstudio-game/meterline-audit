@@ -55,4 +55,45 @@ describe("Plain-English Intake Parser & Fallback Safety", () => {
     expect(recordSpend).toHaveBeenCalledTimes(1);
     expect(recordSpend.mock.calls[0][2]).toBeGreaterThan(0);
   });
+
+  it("normalizes common LLM aliases (gpt-4, classification, high, 70%) into canonical schema", async () => {
+    const res = await parsePlainEnglishWorkload(
+      "We run 40k support chats per month on GPT-4 and a nightly classifier.",
+      {
+        aiEnabled: true,
+        apiKey: "test-key",
+        checkCap: async () => ({ allowed: true, spentUsd: 0.1, requests: 5 }),
+        recordSpend: vi.fn(),
+        callLlm: async () => ({
+          rawText: JSON.stringify({
+            lines: [
+              {
+                id: "line-1",
+                label: "Support Bot",
+                modelId: "gpt-4",
+                requestsPerMonth: 40000,
+                avgInputTokens: 3000,
+                avgOutputTokens: 400,
+                taskType: "classification",
+                qualityRequirement: "high",
+                repeatedPrefixPct: 70,
+                batchablePct: 0,
+              },
+            ],
+            inferredFields: { "line-1": ["avgInputTokens"] },
+          }),
+          inputTokens: 200,
+          outputTokens: 120,
+        }),
+      },
+    );
+    expect(res.fallback).toBe(false);
+    if (!res.fallback) {
+      expect(res.data.lines[0].modelId).toBe("gpt-6.3-astra");
+      expect(res.data.lines[0].taskType).toBe("classification_extraction");
+      expect(res.data.lines[0].qualityRequirement).toBe("must_stay_frontier");
+      expect(res.data.lines[0].repeatedPrefixPct).toBeCloseTo(0.7, 4);
+      expect(res.data.inferredFields["line-1"]).toContain("modelId");
+    }
+  });
 });

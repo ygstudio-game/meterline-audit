@@ -3,7 +3,7 @@ import { MeterlineClientApp } from "@/components/MeterlineClientApp";
 export default function HomePage() {
   const aiEnabled =
     process.env.ENABLE_AI_INTAKE !== "false" &&
-    Boolean(process.env.OPENAI_API_KEY);
+    Boolean(process.env.OPENAI_API_KEY || process.env.GEMINI_API_KEY);
 
   return (
     <div className="min-h-screen">

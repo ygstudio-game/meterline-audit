@@ -48,7 +48,7 @@ export function FixSnippetCard({ snippet }: { snippet: FixSnippet }) {
         </button>
       </div>
 
-      <pre className="overflow-x-auto rounded-md bg-slate-900 p-3 font-mono text-xs leading-relaxed text-slate-200">
+      <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-md bg-slate-900 p-3 font-mono text-xs leading-relaxed text-slate-200">
         <code>{snippet.code}</code>
       </pre>
     </div>

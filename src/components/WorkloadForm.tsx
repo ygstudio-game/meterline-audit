@@ -1,6 +1,8 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { Check, Copy, ExternalLink, Plus, Trash2 } from "lucide-react";
 import { MODEL_CATALOG } from "@/lib/cost-engine/models";
 import type {
   QualityRequirement,
@@ -12,6 +14,7 @@ import { WORKLOAD_PRESETS } from "@/lib/intake/presets";
 interface WorkloadFormProps {
   lines: WorkloadLine[];
   inferredFields: Record<string, string[]>;
+  slug: string | null;
   onChange: (
     lines: WorkloadLine[],
     inferredFields: Record<string, string[]>,
@@ -47,10 +50,24 @@ function InferredBadge({ show }: { show: boolean }) {
 export function WorkloadForm({
   lines,
   inferredFields,
+  slug,
   onChange,
   onCalculate,
   calculating,
 }: WorkloadFormProps) {
+  const [copiedSlug, setCopiedSlug] = useState(false);
+
+  async function copyShareLink() {
+    if (!slug) return;
+    const url = `${window.location.origin}/r/${slug}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedSlug(true);
+      setTimeout(() => setCopiedSlug(false), 2000);
+    } catch {
+      // ignore
+    }
+  }
   function updateLine<K extends keyof WorkloadLine>(
     idx: number,
     field: K,
@@ -395,6 +412,50 @@ export function WorkloadForm({
           {calculating ? "Saving Share Link..." : "Save & Share Audit Link →"}
         </button>
       </div>
+
+      {slug ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="animate-enter mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-teal-300 bg-teal-50 px-4 py-3 text-xs text-teal-950"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold">Shareable report ready:</span>
+            <Link
+              href={`/r/${slug}`}
+              className="font-mono font-semibold text-teal-900 underline"
+            >
+              /r/{slug}
+            </Link>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={copyShareLink}
+              className="btn-press inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-teal-700 bg-white px-3 py-1 font-semibold text-teal-950 hover:bg-teal-100"
+            >
+              {copiedSlug ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-700" />
+                  Copied!
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  Copy Link
+                </>
+              )}
+            </button>
+            <Link
+              href={`/r/${slug}`}
+              className="btn-press inline-flex min-h-[34px] items-center gap-1 rounded-md bg-teal-800 px-3 py-1 font-semibold text-white hover:bg-teal-900"
+            >
+              Open
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

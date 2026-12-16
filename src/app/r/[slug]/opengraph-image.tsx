@@ -18,7 +18,7 @@ export default async function OpenGraphImage({
   let currentMonthly = "$0";
   let optimizedMonthly = "$0";
   let grade = "A";
-  let pct = 0;
+  let pct = "0.0";
 
   try {
     const { slug } = await params;
@@ -28,7 +28,7 @@ export default async function OpenGraphImage({
       currentMonthly = fmtUsd(report.result.totalBaselineMonthlyUsd);
       optimizedMonthly = fmtUsd(report.result.totalFinalMonthlyUsd);
       grade = report.result.efficiencyGrade;
-      pct = Math.round(report.result.savingsPct * 100);
+      pct = (report.result.savingsPct * 100).toFixed(1);
     }
   } catch {
     // Fallback card rendered cleanly below
@@ -122,7 +122,8 @@ export default async function OpenGraphImage({
           <div
             style={{
               display: "flex",
-              gap: "48px",
+              alignItems: "center",
+              gap: "32px",
               marginTop: "20px",
               fontSize: "24px",
               color: "#cbd5e1",
