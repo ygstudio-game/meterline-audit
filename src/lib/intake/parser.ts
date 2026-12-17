@@ -80,7 +80,7 @@ async function defaultCallGemini(
     let res = await callOnce(model);
     if (res.status === 503 || res.status === 429) {
       await new Promise((r) => setTimeout(r, 400));
-      res = await callOnce("gemini-flash-latest");
+      res = await callOnce("gemini-flash-lite-latest");
     }
 
     if (!res.ok) {
@@ -168,7 +168,7 @@ export async function parsePlainEnglishWorkload(
   const model =
     deps.model ??
     (useGemini
-      ? (process.env.GEMINI_INTAKE_MODEL ?? "gemini-flash-lite-latest")
+      ? (process.env.GEMINI_INTAKE_MODEL ?? "gemini-3.1-flash-lite")
       : (process.env.OPENAI_INTAKE_MODEL ?? "gpt-4.1-nano"));
 
   if (!aiEnabled || !activeKey) {

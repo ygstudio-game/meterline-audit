@@ -354,17 +354,19 @@ export function WorkloadForm({
 
               <div className="grid grid-cols-1 gap-3.5 bg-zinc-50 p-3.5 sm:grid-cols-2">
                 <div>
-                  <label
-                    htmlFor={`model-${line.id}`}
-                    className="block text-xs font-medium text-zinc-800"
-                  >
-                    Model
+                  <div className="flex items-center">
+                    <label
+                      htmlFor={`model-${line.id}`}
+                      className="text-xs font-medium text-zinc-800"
+                    >
+                      Model
+                    </label>
                     <FieldTooltip
                       label="Model"
                       text="The LLM currently handling this job."
                     />
                     <InferredBadge show={inferred.has("modelId")} />
-                  </label>
+                  </div>
                   <select
                     id={`model-${line.id}`}
                     value={line.modelId}
@@ -380,17 +382,19 @@ export function WorkloadForm({
                 </div>
 
                 <div>
-                  <label
-                    htmlFor={`task-${line.id}`}
-                    className="block text-xs font-medium text-zinc-800"
-                  >
-                    Workload Type
+                  <div className="flex items-center">
+                    <label
+                      htmlFor={`task-${line.id}`}
+                      className="text-xs font-medium text-zinc-800"
+                    >
+                      Workload Type
+                    </label>
                     <FieldTooltip
                       label="Workload Type"
                       text="Determines which smaller models can match frontier quality for your use case."
                     />
                     <InferredBadge show={inferred.has("taskType")} />
-                  </label>
+                  </div>
                   <select
                     id={`task-${line.id}`}
                     value={line.taskType}
@@ -408,17 +412,19 @@ export function WorkloadForm({
                 </div>
 
                 <div>
-                  <label
-                    htmlFor={`quality-${line.id}`}
-                    className="block text-xs font-medium text-zinc-800"
-                  >
-                    Quality Bar
+                  <div className="flex items-center">
+                    <label
+                      htmlFor={`quality-${line.id}`}
+                      className="text-xs font-medium text-zinc-800"
+                    >
+                      Quality Bar
+                    </label>
                     <FieldTooltip
                       label="Quality Bar"
                       text="Controls how aggressively we recommend cheaper or smaller models."
                     />
                     <InferredBadge show={inferred.has("qualityRequirement")} />
-                  </label>
+                  </div>
                   <select
                     id={`quality-${line.id}`}
                     value={line.qualityRequirement}
@@ -440,17 +446,19 @@ export function WorkloadForm({
                 </div>
 
                 <div>
-                  <label
-                    htmlFor={`reqs-${line.id}`}
-                    className="block text-xs font-medium text-zinc-800"
-                  >
-                    Monthly Requests
+                  <div className="flex items-center">
+                    <label
+                      htmlFor={`reqs-${line.id}`}
+                      className="text-xs font-medium text-zinc-800"
+                    >
+                      Monthly Requests
+                    </label>
                     <FieldTooltip
                       label="Monthly Requests"
                       text="Total API calls per month for this job."
                     />
                     <InferredBadge show={inferred.has("requestsPerMonth")} />
-                  </label>
+                  </div>
                   <input
                     id={`reqs-${line.id}`}
                     type="number"
@@ -468,17 +476,19 @@ export function WorkloadForm({
                 </div>
 
                 <div>
-                  <label
-                    htmlFor={`in-tok-${line.id}`}
-                    className="block text-xs font-medium text-zinc-800"
-                  >
-                    Input Tokens / Call
+                  <div className="flex items-center">
+                    <label
+                      htmlFor={`in-tok-${line.id}`}
+                      className="text-xs font-medium text-zinc-800"
+                    >
+                      Input Tokens / Call
+                    </label>
                     <FieldTooltip
                       label="Input Tokens per Call"
                       text="Average prompt + context length sent per request (~4 characters = 1 token)."
                     />
                     <InferredBadge show={inferred.has("avgInputTokens")} />
-                  </label>
+                  </div>
                   <input
                     id={`in-tok-${line.id}`}
                     type="number"
@@ -496,17 +506,19 @@ export function WorkloadForm({
                 </div>
 
                 <div>
-                  <label
-                    htmlFor={`out-tok-${line.id}`}
-                    className="block text-xs font-medium text-zinc-800"
-                  >
-                    Output Tokens / Call
+                  <div className="flex items-center">
+                    <label
+                      htmlFor={`out-tok-${line.id}`}
+                      className="text-xs font-medium text-zinc-800"
+                    >
+                      Output Tokens / Call
+                    </label>
                     <FieldTooltip
                       label="Output Tokens per Call"
                       text="Average tokens generated in the model's reply per request."
                     />
                     <InferredBadge show={inferred.has("avgOutputTokens")} />
-                  </label>
+                  </div>
                   <input
                     id={`out-tok-${line.id}`}
                     type="number"
@@ -524,21 +536,23 @@ export function WorkloadForm({
                 </div>
 
                 <div className="py-1">
-                  <label
-                    htmlFor={`prefix-${line.id}`}
-                    className="block text-xs font-medium text-zinc-800"
-                  >
-                    Repeated Prefix (
-                    <span className="tabular-nums font-mono">
-                      {Math.round(line.repeatedPrefixPct * 100)}%
-                    </span>
-                    )
+                  <div className="flex items-center">
+                    <label
+                      htmlFor={`prefix-${line.id}`}
+                      className="text-xs font-medium text-zinc-800"
+                    >
+                      Repeated Prefix (
+                      <span className="tabular-nums font-mono">
+                        {Math.round(line.repeatedPrefixPct * 100)}%
+                      </span>
+                      )
+                    </label>
                     <FieldTooltip
                       label="Repeated Prefix Percentage"
                       text="Portion of your input (system prompt, docs, examples) identical across calls. Unlocks 50–90% prompt caching discounts when ≥ 1,024 tokens."
                     />
                     <InferredBadge show={inferred.has("repeatedPrefixPct")} />
-                  </label>
+                  </div>
                   <p
                     className={`mt-0.5 text-xs ${
                       line.repeatedPrefixPct === 0
@@ -568,21 +582,23 @@ export function WorkloadForm({
                 </div>
 
                 <div className="py-1">
-                  <label
-                    htmlFor={`batch-${line.id}`}
-                    className="block text-xs font-medium text-zinc-800"
-                  >
-                    Can Wait ≤24h (
-                    <span className="tabular-nums font-mono">
-                      {Math.round(line.batchablePct * 100)}%
-                    </span>
-                    )
+                  <div className="flex items-center">
+                    <label
+                      htmlFor={`batch-${line.id}`}
+                      className="text-xs font-medium text-zinc-800"
+                    >
+                      Can Wait ≤24h (
+                      <span className="tabular-nums font-mono">
+                        {Math.round(line.batchablePct * 100)}%
+                      </span>
+                      )
+                    </label>
                     <FieldTooltip
                       label="Batchable Percentage"
                       text="Share of calls that don't need an instant reply (e.g. nightly tagging, evals). Qualifies for 50% Batch or Off-Peak pricing."
                     />
                     <InferredBadge show={inferred.has("batchablePct")} />
-                  </label>
+                  </div>
                   <p
                     className={`mt-0.5 text-xs ${
                       line.batchablePct === 0

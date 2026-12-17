@@ -7,6 +7,8 @@ import {
   hashIp,
 } from "@/lib/security/rate-limit";
 
+export const maxDuration = 60;
+
 export async function POST(req: Request) {
   let body: unknown;
   try {
