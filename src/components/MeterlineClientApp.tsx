@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Share2, Sparkles } from "lucide-react";
+import { Check, Code2, Share2, Sparkles } from "lucide-react";
 import { calculateAudit } from "@/lib/cost-engine";
 import type { WorkloadLine } from "@/lib/cost-engine/types";
 import { WORKLOAD_PRESETS } from "@/lib/intake/presets";
@@ -36,6 +36,22 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
     null,
   );
   const [topShareCopied, setTopShareCopied] = useState(false);
+  const [embedCopied, setEmbedCopied] = useState(false);
+
+  async function copyEmbedScript() {
+    const origin =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : "https://meterline-audit.vercel.app";
+    const snippet = `<script src="${origin}/embed.js"></script>`;
+    try {
+      await navigator.clipboard.writeText(snippet);
+      setEmbedCopied(true);
+      setTimeout(() => setEmbedCopied(false), 2000);
+    } catch {
+      // ignore
+    }
+  }
 
   useEffect(() => {
     try {
@@ -265,9 +281,28 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
           </div>
         </div>
 
-        <footer className="mt-10 border-t border-zinc-200 pt-5 text-xs text-zinc-600">
-          Built by Meterline · No login required · Email &amp; company are
-          stripped from public share links.
+        <footer className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-5 text-xs text-zinc-700">
+          <span>
+            Built by Meterline · No login required · Email &amp; company are
+            stripped from public share links.
+          </span>
+          <button
+            type="button"
+            onClick={copyEmbedScript}
+            className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+          >
+            {embedCopied ? (
+              <>
+                <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                Copied &lt;script&gt; Tag
+              </>
+            ) : (
+              <>
+                <Code2 className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                Embed Widget (&lt;script&gt;)
+              </>
+            )}
+          </button>
         </footer>
       </main>
     </>

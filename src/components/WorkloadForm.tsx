@@ -2,13 +2,23 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Copy, ExternalLink, HelpCircle, Plus, Trash2 } from "lucide-react";
+import {
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  HelpCircle,
+  Plus,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { MODEL_CATALOG } from "@/lib/cost-engine/models";
 import type {
   QualityRequirement,
   TaskType,
   WorkloadLine,
 } from "@/lib/cost-engine/types";
+import { parseUsageCsv, SAMPLE_USAGE_CSV } from "@/lib/intake/csv-import";
 import { WORKLOAD_PRESETS } from "@/lib/intake/presets";
 
 interface WorkloadFormProps {
@@ -94,6 +104,11 @@ export function WorkloadForm({
   calculating,
 }: WorkloadFormProps) {
   const [copiedSlug, setCopiedSlug] = useState(false);
+  const [csvStatus, setCsvStatus] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
+  const csvInputRef = useRef<HTMLInputElement | null>(null);
   const [newlyAddedId, setNewlyAddedId] = useState<string | null>(null);
   const [exitingIds, setExitingIds] = useState<Record<string, boolean>>({});
   const addTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -174,10 +189,55 @@ export function WorkloadForm({
   function applyPreset(presetId: string) {
     const preset = WORKLOAD_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
+    setCsvStatus(null);
     onChange(
       preset.lines.map((l) => ({ ...l })),
       {},
     );
+  }
+
+  async function handleCsvFileChange(
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      setCsvStatus({
+        ok: false,
+        message: "CSV file exceeds 2 MB limit.",
+      });
+      return;
+    }
+
+    try {
+      const text = await file.text();
+      const parsed = parseUsageCsv(text);
+      onChange(parsed.lines, parsed.inferredFields);
+      setCsvStatus({
+        ok: true,
+        message: `Imported ${parsed.lines.length} model line(s) from ${parsed.rowCount} ${parsed.providerDetected.toUpperCase()} CSV row(s). Review 'Inferred' badges before saving.`,
+      });
+    } catch (err) {
+      setCsvStatus({
+        ok: false,
+        message:
+          err instanceof Error ? err.message : "Could not parse usage CSV.",
+      });
+    }
+  }
+
+  function downloadSampleCsv() {
+    const blob = new Blob([SAMPLE_USAGE_CSV], {
+      type: "text/csv;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "meterline-sample-usage.csv";
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -210,8 +270,47 @@ export function WorkloadForm({
               {preset.name}
             </button>
           ))}
+          <input
+            ref={csvInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            onChange={handleCsvFileChange}
+            className="sr-only"
+            aria-label="Upload OpenAI or Anthropic usage CSV"
+          />
+          <button
+            type="button"
+            onClick={() => csvInputRef.current?.click()}
+            className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-zinc-300 bg-zinc-50 px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-700/30"
+          >
+            <Upload className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+            Import Usage CSV
+          </button>
+          <button
+            type="button"
+            onClick={downloadSampleCsv}
+            title="Download sample OpenAI/Anthropic CSV"
+            className="btn-press inline-flex min-h-[36px] items-center gap-1 rounded-md border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            Sample CSV
+          </button>
         </div>
       </div>
+
+      {csvStatus ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`animate-enter mt-3 rounded-md border px-3 py-2 text-xs ${
+            csvStatus.ok
+              ? "border-emerald-300 bg-emerald-50 text-emerald-950"
+              : "border-amber-300 bg-amber-50 text-amber-950"
+          }`}
+        >
+          {csvStatus.message}
+        </div>
+      ) : null}
 
       {/* Flat hairline-divided rows (no nested cards) */}
       <div className="divide-y divide-zinc-200">
