@@ -32,3 +32,15 @@
 - System-level `OPENAI_API_KEY` on Windows shadowed `.env.local`; fixed by prioritizing `GEMINI_API_KEY` in `parser.ts` when set.
 **Tomorrow:**
 - Deploy to Vercel with production environment variables, verify live Vercel URL + OG card, and draft `ARCHITECTURE.md` + `LANDING_COPY.md`.
+
+## Day 3 — 2026-12-17
+**Hours worked:** 2
+**Shipped today:**
+- Verified all 5 Bonus features locally (`POST /api/spot-check` with optional memory-only BYOK, client-side OpenAI/Anthropic CSV import, `GET /api/cron/price-alerts` with `CRON_SECRET`, `/embed` + `public/embed.js`, and `LAUNCH_POST.md`) and pushed `feat/bonus-features`.
+- Authored `ARCHITECTURE.md` (Mermaid system diagram, 5-stage zero-double-counting pipeline, Neon Postgres schema, abuse/spend-cap controls, and engineering trade-offs) and `LANDING_COPY.md` (above-the-fold positioning, 3-tier conditional CTAs, explicitly labeled mocked social proof, and 5-question FAQ).
+**Learned:**
+- `gemini-flash-latest` consumes `maxOutputTokens` on internal thinking tokens and can exceed 25s; switching Live Spot-Check to `gemini-3.6-flash` vs. `gemini-3.1-flash-lite` with concise system instructions and `512` `maxOutputTokens` keeps responses fast (~5–15s) and reliable.
+**Stuck on:**
+- Waiting to merge `feat/bonus-features` PR into `main` before deploying production to Vercel and running live Mobile Lighthouse checks.
+**Tomorrow:**
+- Complete Vercel production deployment, verify live Mobile Lighthouse (`>= 85` Perf / `>= 90` A11y / `>= 90` Best Practices), draft `GTM.md`, `UNIT_ECONOMICS.md`, and `METRICS.md`, and record real user interviews for `CUSTOMER_CONVERSATIONS.md`.
