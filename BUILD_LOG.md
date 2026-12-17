@@ -34,13 +34,17 @@
 - Deploy to Vercel with production environment variables, verify live Vercel URL + OG card, and draft `ARCHITECTURE.md` + `LANDING_COPY.md`.
 
 ## Day 3 — 2026-12-17
-**Hours worked:** 2
+**Hours worked:** 4
 **Shipped today:**
-- Verified all 5 Bonus features locally (`POST /api/spot-check` with optional memory-only BYOK, client-side OpenAI/Anthropic CSV import, `GET /api/cron/price-alerts` with `CRON_SECRET`, `/embed` + `public/embed.js`, and `LAUNCH_POST.md`) and pushed `feat/bonus-features`.
+- Verified all 5 Bonus features locally (`POST /api/spot-check` with optional memory-only BYOK, client-side OpenAI/Anthropic CSV import, `GET /api/cron/price-alerts` with `CRON_SECRET`, `/embed` + `public/embed.js`, and `LAUNCH_POST.md`) and merged `feat/bonus-features` PR into `main`.
 - Authored `ARCHITECTURE.md` (Mermaid system diagram, 5-stage zero-double-counting pipeline, Neon Postgres schema, abuse/spend-cap controls, and engineering trade-offs) and `LANDING_COPY.md` (above-the-fold positioning, 3-tier conditional CTAs, explicitly labeled mocked social proof, and 5-question FAQ).
+- Switched Google Fonts to self-hosted `@fontsource/ibm-plex-sans` and `@fontsource/jetbrains-mono` to eliminate `next/font/google` build flakes in GitHub Actions CI.
+- Replaced all hardcoded URLs and static salt fallbacks with `getSiteUrl()` (`site-url.ts`), hardened `rate-limit.ts`, and removed all em dashes across the UI.
+- Deployed production to Vercel (`https://meterline-audit.vercel.app/`), verified `/api/health`, `/r/[slug]`, `/r/[slug]/opengraph-image`, `/embed`, **Mobile Lighthouse (`96` Perf / `100` A11y / `100` Best Practices / `100` SEO)**, 10/10 Playwright E2E, and 6/6 Chrome DevTools live checks.
 **Learned:**
-- `gemini-flash-latest` consumes `maxOutputTokens` on internal thinking tokens and can exceed 25s; switching Live Spot-Check to `gemini-3.6-flash` vs. `gemini-3.1-flash-lite` with concise system instructions and `512` `maxOutputTokens` keeps responses fast (~5–15s) and reliable.
+- `gemini-flash-latest` consumes `maxOutputTokens` on internal thinking tokens and can exceed 25s; switching Live Spot-Check to `gemini-3.6-flash` vs. `gemini-3.1-flash-lite` with concise system instructions and `512` `maxOutputTokens` keeps responses fast and reliable.
+- Placing `FieldTooltip` inside `<label htmlFor>` causes focus-stealing and hover+click toggle conflicts; separating `hoverOpen || pinnedOpen` outside `<label>` fixed it cleanly.
 **Stuck on:**
-- Waiting to merge `feat/bonus-features` PR into `main` before deploying production to Vercel and running live Mobile Lighthouse checks.
+- Needed to bump `/api/parse-workload` `maxDuration = 60` and switch primary intake to `gemini-3.1-flash-lite` after Vercel's default 10s serverless timeout triggered fallback during live E2E.
 **Tomorrow:**
-- Complete Vercel production deployment, verify live Mobile Lighthouse (`>= 85` Perf / `>= 90` A11y / `>= 90` Best Practices), draft `GTM.md`, `UNIT_ECONOMICS.md`, and `METRICS.md`, and record real user interviews for `CUSTOMER_CONVERSATIONS.md`.
+- Draft `GTM.md`, `UNIT_ECONOMICS.md`, and `METRICS.md`, and conduct real 10–15 min user interviews for `CUSTOMER_CONVERSATIONS.md`.
