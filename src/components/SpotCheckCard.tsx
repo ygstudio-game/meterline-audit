@@ -1,32 +1,62 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertTriangle, KeyRound, Play } from "lucide-react";
+import { getModelById, MODEL_CATALOG } from "@/lib/cost-engine/models";
+import type { LineAuditResult, ProviderId } from "@/lib/cost-engine/types";
 import type { SpotCheckResponse } from "@/lib/spot-check/runner";
 
 interface SpotCheckCardProps {
-  currentModelId: string;
-  currentModelName: string;
-  recommendedModelId: string;
-  recommendedModelName: string;
+  lines: LineAuditResult[];
 }
+
+const PROVIDERS: Array<{ id: ProviderId; label: string; placeholder: string }> = [
+  { id: "openai", label: "OpenAI", placeholder: "sk-..." },
+  { id: "anthropic", label: "Anthropic", placeholder: "sk-ant-..." },
+  { id: "google", label: "Google Gemini", placeholder: "AIza..." },
+  { id: "mistral", label: "Mistral", placeholder: "mistral key..." },
+  { id: "deepseek", label: "DeepSeek", placeholder: "sk-..." },
+  { id: "groq", label: "Groq", placeholder: "gsk_..." },
+];
 
 const SAMPLE_PROMPT =
   "Classify this customer message into one category (billing, bug, feature_request) and reply with valid JSON only: 'We were charged twice on invoice #4091 yesterday.'";
 
-export function SpotCheckCard({
-  currentModelId,
-  currentModelName,
-  recommendedModelId,
-  recommendedModelName,
-}: SpotCheckCardProps) {
+export function SpotCheckCard({ lines }: SpotCheckCardProps) {
+  const firstLine = lines[0];
+  const [selectedLineId, setSelectedLineId] = useState(
+    firstLine?.line.id ?? "",
+  );
+  const activeLine =
+    lines.find((l) => l.line.id === selectedLineId) ?? firstLine;
+
+  const [currentModelId, setCurrentModelId] = useState(
+    activeLine?.currentModel.id ?? "gpt-6.3-astra",
+  );
+  const [recommendedModelId, setRecommendedModelId] = useState(
+    activeLine?.recommendedModel.id ?? "gpt-6.2-sol",
+  );
+
+  useEffect(() => {
+    if (activeLine) {
+      setCurrentModelId(activeLine.currentModel.id);
+      setRecommendedModelId(activeLine.recommendedModel.id);
+    }
+  }, [activeLine]);
+
   const [prompt, setPrompt] = useState("");
   const [showByok, setShowByok] = useState(false);
-  const [currentApiKey, setCurrentApiKey] = useState("");
-  const [recommendedApiKey, setRecommendedApiKey] = useState("");
+  const [byokKeys, setByokKeys] = useState<Partial<Record<ProviderId, string>>>(
+    {},
+  );
+  const [currentByokModel, setCurrentByokModel] = useState("");
+  const [recommendedByokModel, setRecommendedByokModel] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<SpotCheckResponse | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const currentSpec = getModelById(currentModelId);
+  const recSpec = getModelById(recommendedModelId);
 
   async function handleRun(e: React.FormEvent) {
     e.preventDefault();
@@ -34,6 +64,11 @@ export function SpotCheckCard({
     setLoading(true);
     setErrorMsg(null);
     setResult(null);
+
+    const currentKey = currentSpec
+      ? byokKeys[currentSpec.provider]?.trim()
+      : undefined;
+    const recKey = recSpec ? byokKeys[recSpec.provider]?.trim() : undefined;
 
     try {
       const res = await fetch("/api/spot-check", {
@@ -43,8 +78,10 @@ export function SpotCheckCard({
           prompt: prompt.trim(),
           currentModelId,
           recommendedModelId,
-          currentApiKey: currentApiKey.trim() || undefined,
-          recommendedApiKey: recommendedApiKey.trim() || undefined,
+          currentApiKey: currentKey || undefined,
+          recommendedApiKey: recKey || undefined,
+          currentByokModel: currentByokModel.trim() || undefined,
+          recommendedByokModel: recommendedByokModel.trim() || undefined,
         }),
       });
       const data = (await res.json()) as SpotCheckResponse & {
@@ -80,8 +117,9 @@ export function SpotCheckCard({
             Live Prompt Spot-Check
           </h3>
           <p className="text-xs text-zinc-700">
-            Test one prompt live on Gemini tiers (priced at {currentModelName}{" "}
-            vs. {recommendedModelName} rates) · Capped at 5/day
+            Test one prompt live on Gemini tiers (priced at{" "}
+            {currentSpec?.name ?? currentModelId} vs.{" "}
+            {recSpec?.name ?? recommendedModelId} rates) · Capped at 5/day
           </p>
         </div>
 
@@ -92,6 +130,74 @@ export function SpotCheckCard({
         >
           Load Sample Prompt
         </button>
+      </div>
+
+      {/* Line & Model Pair Selector */}
+      <div className="mt-3 grid grid-cols-1 gap-3 bg-zinc-50 p-3 sm:grid-cols-3">
+        {lines.length > 1 ? (
+          <div>
+            <label
+              htmlFor="spot-line-select"
+              className="block text-xs font-medium text-zinc-800"
+            >
+              Workload Line
+            </label>
+            <select
+              id="spot-line-select"
+              value={activeLine?.line.id ?? ""}
+              onChange={(e) => setSelectedLineId(e.target.value)}
+              className="mt-1 min-h-[36px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-900"
+            >
+              {lines.map((l) => (
+                <option key={l.line.id} value={l.line.id}>
+                  {l.line.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+
+        <div>
+          <label
+            htmlFor="spot-current-model"
+            className="block text-xs font-medium text-zinc-800"
+          >
+            Current Model
+          </label>
+          <select
+            id="spot-current-model"
+            value={currentModelId}
+            onChange={(e) => setCurrentModelId(e.target.value)}
+            className="mt-1 min-h-[36px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-900"
+          >
+            {MODEL_CATALOG.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.providerLabel}: {m.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="spot-rec-model"
+            className="block text-xs font-medium text-zinc-800"
+          >
+            Recommended Model
+          </label>
+          <select
+            id="spot-rec-model"
+            value={recommendedModelId}
+            onChange={(e) => setRecommendedModelId(e.target.value)}
+            className="mt-1 min-h-[36px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-900"
+          >
+            {MODEL_CATALOG.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.providerLabel}: {m.name}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <form onSubmit={handleRun} className="mt-3 space-y-3">
@@ -120,7 +226,9 @@ export function SpotCheckCard({
               className="inline-flex items-center gap-1 text-xs font-medium text-emerald-800 hover:underline"
             >
               <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-              {showByok ? "Hide BYOK Keys" : "Optional: Use Your Own API Keys"}
+              {showByok
+                ? "Hide BYOK Keyring"
+                : "Optional: Use Your Own API Keys (All 6 Providers)"}
             </button>
           </div>
           <button
@@ -134,44 +242,70 @@ export function SpotCheckCard({
         </div>
 
         {showByok ? (
-          <div className="animate-enter grid grid-cols-1 gap-3 bg-zinc-50 p-3 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="byok-current-key"
-                className="block text-xs font-medium text-zinc-800"
-              >
-                {currentModelName} API Key (optional, memory-only)
-              </label>
-              <input
-                id="byok-current-key"
-                type="password"
-                autoComplete="off"
-                value={currentApiKey}
-                onChange={(e) => setCurrentApiKey(e.target.value)}
-                placeholder="Paste key to run exact current model"
-                className="mt-1 min-h-[36px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-900 placeholder:text-zinc-500 focus:border-emerald-700 focus:outline-none"
-              />
+          <div className="animate-enter space-y-3 bg-zinc-50 p-3.5">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {PROVIDERS.map((p) => (
+                <div key={p.id}>
+                  <label
+                    htmlFor={`byok-key-${p.id}`}
+                    className="block text-xs font-medium text-zinc-800"
+                  >
+                    {p.label} API Key
+                  </label>
+                  <input
+                    id={`byok-key-${p.id}`}
+                    type="password"
+                    autoComplete="off"
+                    value={byokKeys[p.id] ?? ""}
+                    onChange={(e) =>
+                      setByokKeys((prev) => ({ ...prev, [p.id]: e.target.value }))
+                    }
+                    placeholder={p.placeholder}
+                    className="mt-1 min-h-[36px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-900 placeholder:text-zinc-500 focus:border-emerald-700 focus:outline-none"
+                  />
+                </div>
+              ))}
             </div>
-            <div>
-              <label
-                htmlFor="byok-rec-key"
-                className="block text-xs font-medium text-zinc-800"
-              >
-                {recommendedModelName} API Key (optional, memory-only)
-              </label>
-              <input
-                id="byok-rec-key"
-                type="password"
-                autoComplete="off"
-                value={recommendedApiKey}
-                onChange={(e) => setRecommendedApiKey(e.target.value)}
-                placeholder="Paste key to run exact recommended model"
-                className="mt-1 min-h-[36px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-900 placeholder:text-zinc-500 focus:border-emerald-700 focus:outline-none"
-              />
+
+            <div className="grid grid-cols-1 gap-3 border-t border-zinc-200 pt-3 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="byok-current-model"
+                  className="block text-xs font-medium text-zinc-800"
+                >
+                  Current Model ID Override (optional)
+                </label>
+                <input
+                  id="byok-current-model"
+                  type="text"
+                  value={currentByokModel}
+                  onChange={(e) => setCurrentByokModel(e.target.value)}
+                  placeholder={`Default: ${currentModelId}`}
+                  className="mt-1 min-h-[36px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-800 placeholder:text-zinc-500 focus:border-emerald-700 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="byok-rec-model"
+                  className="block text-xs font-medium text-zinc-800"
+                >
+                  Recommended Model ID Override (optional)
+                </label>
+                <input
+                  id="byok-rec-model"
+                  type="text"
+                  value={recommendedByokModel}
+                  onChange={(e) => setRecommendedByokModel(e.target.value)}
+                  placeholder={`Default: ${recommendedModelId}`}
+                  className="mt-1 min-h-[36px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-800 placeholder:text-zinc-500 focus:border-emerald-700 focus:outline-none"
+                />
+              </div>
             </div>
-            <p className="sm:col-span-2 text-xs text-zinc-700">
+
+            <p className="text-xs text-zinc-700">
               Keys stay in React memory only and are never saved, persisted, or
-              logged. Leave blank to use the built-in Gemini tier demo.
+              logged. Leave blank for any provider to use the built-in Gemini
+              tier demo.
             </p>
           </div>
         ) : null}
@@ -230,4 +364,3 @@ export function SpotCheckCard({
     </section>
   );
 }
-

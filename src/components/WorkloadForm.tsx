@@ -12,7 +12,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { MODEL_CATALOG } from "@/lib/cost-engine/models";
+import { getModelById, MODEL_CATALOG } from "@/lib/cost-engine/models";
 import type {
   QualityRequirement,
   TaskType,
@@ -20,6 +20,7 @@ import type {
 } from "@/lib/cost-engine/types";
 import { parseUsageCsv, SAMPLE_USAGE_CSV } from "@/lib/intake/csv-import";
 import { WORKLOAD_PRESETS } from "@/lib/intake/presets";
+import { NumericField } from "./NumericField";
 
 interface WorkloadFormProps {
   lines: WorkloadLine[];
@@ -173,6 +174,25 @@ export function WorkloadForm({
     onChange([...lines, next], inferredFields);
   }
 
+  function duplicateLine(idx: number) {
+    const source = lines[idx];
+    if (!source) return;
+    const id = `line-${Date.now().toString(36)}`;
+    const copy: WorkloadLine = {
+      ...source,
+      id,
+      label: `${source.label} (Copy)`,
+    };
+    if (addTimerRef.current) clearTimeout(addTimerRef.current);
+    setNewlyAddedId(id);
+    addTimerRef.current = setTimeout(() => {
+      setNewlyAddedId((prev) => (prev === id ? null : prev));
+    }, 180);
+    const nextLines = [...lines];
+    nextLines.splice(idx + 1, 0, copy);
+    onChange(nextLines, inferredFields);
+  }
+
   function removeLine(idx: number) {
     if (lines.length <= 1) return;
     const target = lines[idx];
@@ -322,6 +342,13 @@ export function WorkloadForm({
       <div className="divide-y divide-zinc-200">
         {lines.map((line, idx) => {
           const inferred = new Set(inferredFields[line.id] ?? []);
+          const modelSpec = getModelById(line.modelId);
+          const lineMonthlyUsd = modelSpec
+            ? ((line.requestsPerMonth *
+                (line.avgInputTokens * modelSpec.inputPerM +
+                  line.avgOutputTokens * modelSpec.outputPerM)) /
+                1_000_000)
+            : 0;
           const rowAnimClass =
             exitingIds[line.id]
               ? "row-exit"
@@ -333,8 +360,8 @@ export function WorkloadForm({
               key={line.id}
               className={`row-hover py-5 first:pt-4 last:pb-2 ${rowAnimClass}`}
             >
-              <div className="mb-3 flex items-center justify-between gap-2">
-                <div className="flex-1">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-1 items-center gap-2 min-w-0">
                   <label htmlFor={`label-${line.id}`} className="sr-only">
                     Workload name
                   </label>
@@ -345,17 +372,32 @@ export function WorkloadForm({
                     onChange={(e) => updateLine(idx, "label", e.target.value)}
                     className="min-h-[36px] w-full max-w-xs rounded-md border border-transparent bg-transparent px-2 py-1.5 text-sm font-semibold text-zinc-900 hover:border-zinc-200 focus:border-emerald-700 focus:bg-white focus:outline-none"
                   />
+                  <span className="tabular-nums shrink-0 rounded-md bg-zinc-100 px-2 py-0.5 font-mono text-xs font-medium text-zinc-700">
+                    ${lineMonthlyUsd >= 100 ? Math.round(lineMonthlyUsd).toLocaleString("en-US") : lineMonthlyUsd.toFixed(2)}/mo
+                  </span>
                 </div>
-                {lines.length > 1 ? (
+                <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    onClick={() => removeLine(idx)}
-                    aria-label={`Remove ${line.label}`}
-                    className="btn-press inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-rose-700 hover:bg-rose-50 hover:text-rose-900 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+                    onClick={() => duplicateLine(idx)}
+                    aria-label={`Duplicate ${line.label}`}
+                    title="Duplicate workload line"
+                    className="btn-press inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-400"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
-                ) : null}
+                  {lines.length > 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => removeLine(idx)}
+                      aria-label={`Remove ${line.label}`}
+                      title="Remove workload line"
+                      className="btn-press inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-rose-700 hover:bg-rose-50 hover:text-rose-900 focus:outline-none focus:ring-2 focus:ring-rose-500/30"
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  ) : null}
+                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-3.5 bg-zinc-50 p-3.5 sm:grid-cols-2">
@@ -465,18 +507,11 @@ export function WorkloadForm({
                     />
                     <InferredBadge show={inferred.has("requestsPerMonth")} />
                   </div>
-                  <input
+                  <NumericField
                     id={`reqs-${line.id}`}
-                    type="number"
                     min={1}
                     value={line.requestsPerMonth}
-                    onChange={(e) =>
-                      updateLine(
-                        idx,
-                        "requestsPerMonth",
-                        Math.max(1, Number(e.target.value) || 1),
-                      )
-                    }
+                    onCommit={(val) => updateLine(idx, "requestsPerMonth", val)}
                     className="tabular-nums mt-1 min-h-[40px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-2 font-mono text-xs text-zinc-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
                   />
                 </div>
@@ -495,18 +530,12 @@ export function WorkloadForm({
                     />
                     <InferredBadge show={inferred.has("avgInputTokens")} />
                   </div>
-                  <input
+                  <NumericField
                     id={`in-tok-${line.id}`}
-                    type="number"
                     min={1}
+                    max={2_000_000}
                     value={line.avgInputTokens}
-                    onChange={(e) =>
-                      updateLine(
-                        idx,
-                        "avgInputTokens",
-                        Math.max(1, Number(e.target.value) || 1),
-                      )
-                    }
+                    onCommit={(val) => updateLine(idx, "avgInputTokens", val)}
                     className="tabular-nums mt-1 min-h-[40px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-2 font-mono text-xs text-zinc-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
                   />
                 </div>
@@ -525,18 +554,12 @@ export function WorkloadForm({
                     />
                     <InferredBadge show={inferred.has("avgOutputTokens")} />
                   </div>
-                  <input
+                  <NumericField
                     id={`out-tok-${line.id}`}
-                    type="number"
                     min={1}
+                    max={500_000}
                     value={line.avgOutputTokens}
-                    onChange={(e) =>
-                      updateLine(
-                        idx,
-                        "avgOutputTokens",
-                        Math.max(1, Number(e.target.value) || 1),
-                      )
-                    }
+                    onCommit={(val) => updateLine(idx, "avgOutputTokens", val)}
                     className="tabular-nums mt-1 min-h-[40px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-2 font-mono text-xs text-zinc-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20"
                   />
                 </div>

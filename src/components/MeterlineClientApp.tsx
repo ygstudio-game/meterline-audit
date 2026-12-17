@@ -17,11 +17,17 @@ const STORAGE_KEY = "meterline-audit-state-v1";
 
 interface MeterlineClientAppProps {
   aiEnabled: boolean;
+  initialLines?: WorkloadLine[] | null;
 }
 
-export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
+export function MeterlineClientApp({
+  aiEnabled,
+  initialLines,
+}: MeterlineClientAppProps) {
   const [lines, setLines] = useState<WorkloadLine[]>(
-    WORKLOAD_PRESETS[0].lines,
+    initialLines && initialLines.length > 0
+      ? initialLines
+      : WORKLOAD_PRESETS[0].lines,
   );
   const [inferredFields, setInferredFields] = useState<
     Record<string, string[]>
@@ -50,7 +56,13 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
     }
   }
 
+  const hasInitialLines = Boolean(initialLines && initialLines.length > 0);
+
   useEffect(() => {
+    if (hasInitialLines) {
+      setHydrated(true);
+      return;
+    }
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -68,7 +80,7 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
     } finally {
       setHydrated(true);
     }
-  }, []);
+  }, [hasInitialLines]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -107,7 +119,7 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
       if (nextSlug && typeof navigator !== "undefined" && navigator.clipboard) {
         navigator.clipboard
           .writeText(`${window.location.origin}/r/${nextSlug}`)
-          .catch(() => {});
+          .catch(() => { });
       }
       return nextSlug;
     } catch {
@@ -134,7 +146,7 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
       if (typeof navigator !== "undefined" && navigator.clipboard) {
         await navigator.clipboard
           .writeText(`${window.location.origin}/r/${slug}`)
-          .catch(() => {});
+          .catch(() => { });
       }
       setTopShareCopied(true);
       setTimeout(() => setTopShareCopied(false), 2000);

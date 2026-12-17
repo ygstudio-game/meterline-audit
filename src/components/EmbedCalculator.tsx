@@ -8,6 +8,7 @@ import type {
   TaskType,
   WorkloadLine,
 } from "@/lib/cost-engine/types";
+import { NumericField } from "./NumericField";
 
 function fmtUsd(val: number): string {
   if (val >= 1000) return `$${Math.round(val).toLocaleString("en-US")}`;
@@ -126,17 +127,45 @@ export function EmbedCalculator({ siteUrl }: { siteUrl: string }) {
           >
             Monthly Requests
           </label>
-          <input
+          <NumericField
             id="embed-reqs"
-            type="number"
             min={1}
             value={line.requestsPerMonth}
-            onChange={(e) =>
-              setLine({
-                ...line,
-                requestsPerMonth: Math.max(1, Number(e.target.value) || 1),
-              })
-            }
+            onCommit={(val) => setLine({ ...line, requestsPerMonth: val })}
+            className="tabular-nums mt-1 min-h-[36px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-900"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="embed-in"
+            className="block text-xs font-medium text-zinc-800"
+          >
+            Input Tokens / Call
+          </label>
+          <NumericField
+            id="embed-in"
+            min={1}
+            max={2_000_000}
+            value={line.avgInputTokens}
+            onCommit={(val) => setLine({ ...line, avgInputTokens: val })}
+            className="tabular-nums mt-1 min-h-[36px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-900"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="embed-out"
+            className="block text-xs font-medium text-zinc-800"
+          >
+            Output Tokens / Call
+          </label>
+          <NumericField
+            id="embed-out"
+            min={1}
+            max={500_000}
+            value={line.avgOutputTokens}
+            onCommit={(val) => setLine({ ...line, avgOutputTokens: val })}
             className="tabular-nums mt-1 min-h-[36px] w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 font-mono text-xs text-zinc-900"
           />
         </div>
@@ -163,6 +192,60 @@ export function EmbedCalculator({ siteUrl }: { siteUrl: string }) {
             <option value="good_enough_is_fine">Good enough is fine</option>
             <option value="cheapest_that_works">Cheapest that works</option>
           </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="embed-prefix"
+            className="block text-xs font-medium text-zinc-800"
+          >
+            Repeated Prefix (
+            <span className="tabular-nums font-mono">
+              {Math.round(line.repeatedPrefixPct * 100)}%
+            </span>
+            )
+          </label>
+          <input
+            id="embed-prefix"
+            type="range"
+            min={0}
+            max={100}
+            value={Math.round(line.repeatedPrefixPct * 100)}
+            onChange={(e) =>
+              setLine({
+                ...line,
+                repeatedPrefixPct: Number(e.target.value) / 100,
+              })
+            }
+            className="mt-2 h-2 w-full cursor-pointer accent-emerald-700"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="embed-batch"
+            className="block text-xs font-medium text-zinc-800"
+          >
+            Can Wait ≤24h (
+            <span className="tabular-nums font-mono">
+              {Math.round(line.batchablePct * 100)}%
+            </span>
+            )
+          </label>
+          <input
+            id="embed-batch"
+            type="range"
+            min={0}
+            max={100}
+            value={Math.round(line.batchablePct * 100)}
+            onChange={(e) =>
+              setLine({
+                ...line,
+                batchablePct: Number(e.target.value) / 100,
+              })
+            }
+            className="mt-2 h-2 w-full cursor-pointer accent-emerald-700"
+          />
         </div>
       </div>
 

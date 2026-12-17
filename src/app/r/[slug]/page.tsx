@@ -75,6 +75,12 @@ export default async function PublicReportPage({
               PII-Free Public Receipt · #{report.slug}
             </span>
             <Link
+              href={`/?remix=${encodeURIComponent(report.slug)}`}
+              className="btn-press inline-flex min-h-[36px] items-center rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-50"
+            >
+              Remix in Calculator
+            </Link>
+            <Link
               href="/"
               className="btn-press inline-flex min-h-[36px] items-center rounded-md bg-emerald-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
             >

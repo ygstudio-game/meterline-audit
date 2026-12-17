@@ -17,6 +17,8 @@ export const SpotCheckRequestSchema = z.object({
   recommendedModelId: z.string().min(1).max(80),
   currentApiKey: z.string().trim().max(256).optional(),
   recommendedApiKey: z.string().trim().max(256).optional(),
+  currentByokModel: z.string().trim().max(80).optional(),
+  recommendedByokModel: z.string().trim().max(80).optional(),
 });
 
 export interface SpotCheckSideResult {
@@ -225,7 +227,7 @@ async function callWithByok(
   prompt: string,
   apiKey: string,
 ) {
-  if (provider === "gemini") {
+  if (provider === "google" || provider === "gemini") {
     return defaultCallGeminiTier(prompt, modelId, apiKey);
   }
   if (provider === "anthropic") {
@@ -292,16 +294,18 @@ export async function runLiveSpotCheck(
   const hasCurrentByok = Boolean(input.currentApiKey && currentCatalog);
   const hasRecByok = Boolean(input.recommendedApiKey && recCatalog);
 
-  const currentTier = hasCurrentByok ? input.currentModelId : "gemini-3.6-flash";
+  const currentTier = hasCurrentByok
+    ? (input.currentByokModel || input.currentModelId)
+    : "gemini-3.6-flash";
   const recommendedTier = hasRecByok
-    ? input.recommendedModelId
+    ? (input.recommendedByokModel || input.recommendedModelId)
     : "gemini-3.1-flash-lite";
 
   const [leftSettled, rightSettled] = await Promise.allSettled([
     hasCurrentByok && currentCatalog
       ? callWithByok(
           currentCatalog.provider,
-          input.currentModelId,
+          currentTier,
           input.prompt,
           input.currentApiKey!,
         )
@@ -309,7 +313,7 @@ export async function runLiveSpotCheck(
     hasRecByok && recCatalog
       ? callWithByok(
           recCatalog.provider,
-          input.recommendedModelId,
+          recommendedTier,
           input.prompt,
           input.recommendedApiKey!,
         )
@@ -320,11 +324,25 @@ export async function runLiveSpotCheck(
 
   if (leftSettled.status !== "fulfilled" || rightSettled.status !== "fulfilled") {
     await recordSpend(0, 512, worstCase * 2).catch(() => {});
+    const rawErr =
+      leftSettled.status === "rejected"
+        ? String(leftSettled.reason)
+        : rightSettled.status === "rejected"
+          ? String(rightSettled.reason)
+          : "";
+    let message =
+      "Live Spot-Check timed out or upstream model returned an error. Try again shortly.";
+    if (rawErr.includes("401") || rawErr.includes("403")) {
+      message =
+        "Provider rejected your BYOK key (HTTP 401/403). Check the key or leave BYOK blank to use the built-in Gemini demo.";
+    } else if (rawErr.includes("404")) {
+      message =
+        "Model ID not found on your BYOK account (HTTP 404). Enter an active Model ID Override in the BYOK panel.";
+    }
     return {
       ok: false,
       reason: "upstream_error",
-      message:
-        "Live Spot-Check timed out or upstream model returned an error. Try again shortly.",
+      message,
     };
   }
 
