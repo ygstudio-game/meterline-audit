@@ -1,12 +1,17 @@
-import { createHash } from "crypto";
+import { createHash, randomBytes } from "crypto";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { rateLimits } from "@/db/schema";
 
 const memoryBuckets = new Map<string, { count: number; resetAtMs: number }>();
 
+const EPHEMERAL_FALLBACK_SALT = randomBytes(16).toString("hex");
+
 export function hashIp(ip: string): string {
-  const salt = process.env.IP_HASH_SALT ?? "meterline-default-salt";
+  const salt =
+    process.env.IP_HASH_SALT ??
+    process.env.CRON_SECRET ??
+    EPHEMERAL_FALLBACK_SALT;
   return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32);
 }
 

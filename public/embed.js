@@ -8,7 +8,7 @@
   try {
     origin = new URL(scriptTag.src).origin;
   } catch (e) {
-    origin = "https://meterline-audit.vercel.app";
+    origin = window.location.origin;
   }
 
   var container = document.createElement("div");

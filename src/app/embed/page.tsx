@@ -1,8 +1,8 @@
 import { EmbedCalculator } from "@/components/EmbedCalculator";
+import { getSiteUrl } from "@/lib/site-url";
 
 export default function EmbedPage() {
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://meterline-audit.vercel.app";
+  const siteUrl = getSiteUrl();
 
   return (
     <main className="bg-transparent p-2">

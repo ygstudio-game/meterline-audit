@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { leads, reports } from "@/db/schema";
 import { sendReportEmail } from "@/lib/email/send-report";
+import { getSiteUrl } from "@/lib/site-url";
 import {
   checkAndConsumeRateLimit,
   extractClientIp,
@@ -79,8 +80,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://meterline-audit.vercel.app";
+  const baseUrl = getSiteUrl(req.headers);
   const reportUrl = `${baseUrl}/r/${reportRow.slug}`;
 
   const emailStatus = await sendReportEmail({

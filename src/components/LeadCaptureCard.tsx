@@ -107,9 +107,7 @@ export function LeadCaptureCard({
             </h3>
           </div>
           <p className="mt-1 text-xs text-zinc-700">
-            Estimated savings are under $50/mo—we won&apos;t invent fake
-            savings. Leave your email and we&apos;ll notify you when provider
-            prices drop for your stack.
+            Estimated savings are under $50/mo, so there is little waste to trim. Leave your email and we&apos;ll notify you when provider prices drop for your stack.
           </p>
         </div>
       ) : (

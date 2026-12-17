@@ -39,10 +39,7 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
   const [embedCopied, setEmbedCopied] = useState(false);
 
   async function copyEmbedScript() {
-    const origin =
-      typeof window !== "undefined"
-        ? window.location.origin
-        : "https://meterline-audit.vercel.app";
+    const origin = window.location.origin;
     const snippet = `<script src="${origin}/embed.js"></script>`;
     try {
       await navigator.clipboard.writeText(snippet);
@@ -163,7 +160,7 @@ export function MeterlineClientApp({ aiEnabled }: MeterlineClientAppProps) {
               Meterline Audit
             </h1>
             <span className="hidden text-xs text-zinc-600 sm:inline">
-              — LLM Cost Optimizer
+              | LLM Cost Optimizer
             </span>
             <span className="hidden rounded-md bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600 xl:inline">
               Dec 2026 Rates · Deterministic Math

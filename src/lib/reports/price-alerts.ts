@@ -4,6 +4,7 @@ import { leads, reports } from "@/db/schema";
 import { calculateAudit } from "@/lib/cost-engine";
 import type { AuditResult, WorkloadLine } from "@/lib/cost-engine/types";
 import { sendPriceAlertEmail } from "@/lib/email/send-report";
+import { getSiteUrl } from "@/lib/site-url";
 
 export interface SavedAlertCandidate {
   reportId: number;
@@ -90,8 +91,7 @@ export async function runPriceAlertsSweep(): Promise<PriceAlertSweepSummary> {
     .innerJoin(reports, eq(leads.reportId, reports.id))
     .limit(50);
 
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://meterline-audit.vercel.app";
+  const baseUrl = getSiteUrl();
 
   return evaluatePriceAlerts(rows, {
     baseUrl,

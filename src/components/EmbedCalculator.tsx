@@ -87,7 +87,7 @@ export function EmbedCalculator({ siteUrl }: { siteUrl: string }) {
           >
             {MODEL_CATALOG.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.providerLabel} — {m.name}
+                {m.providerLabel}: {m.name}
               </option>
             ))}
           </select>

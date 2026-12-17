@@ -16,7 +16,7 @@ export async function generateMetadata({
 
   if (!report) {
     return {
-      title: "Report Not Found — Meterline Audit",
+      title: "Report Not Found | Meterline Audit",
     };
   }
 
@@ -117,7 +117,7 @@ export default async function PublicReportPage({
               Want to see what your own LLM stack is wasting?
             </h2>
             <p className="mt-0.5 text-xs text-zinc-600">
-              Free 30-second audit across 6 providers—no login required.
+              Free 30-second audit across 6 providers. No login required.
             </p>
           </div>
           <Link

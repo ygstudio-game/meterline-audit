@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
 import { getPublicReportBySlug } from "@/lib/reports/public-report";
+import { getSiteUrl } from "@/lib/site-url";
 
-export const alt = "Meterline Audit — LLM Cost Optimization Receipt";
+export const alt = "Meterline Audit: LLM Cost Optimization Receipt";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -146,7 +147,7 @@ export default async function OpenGraphImage({
           }}
         >
           <span>Downgrade · Routing · Caching · Batch · Meterline 20%</span>
-          <span>meterline-audit.vercel.app</span>
+          <span>{new URL(getSiteUrl()).host}</span>
         </div>
       </div>
     ),

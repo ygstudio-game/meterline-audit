@@ -373,7 +373,7 @@ export function WorkloadForm({
                   >
                     {MODEL_CATALOG.map((m) => (
                       <option key={m.id} value={m.id}>
-                        {m.providerLabel} — {m.name} (${m.inputPerM}/${m.outputPerM})
+                        {m.providerLabel}: {m.name} (${m.inputPerM}/${m.outputPerM})
                       </option>
                     ))}
                   </select>

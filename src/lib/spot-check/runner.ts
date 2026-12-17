@@ -378,7 +378,7 @@ export async function runLiveSpotCheck(
     note:
       hasCurrentByok || hasRecByok
         ? `Executed live (${currentTier} vs. ${recommendedTier}). User-provided keys are memory-only and never saved or logged.`
-        : `Executed live on server-side Gemini tiers (${currentTier} vs. ${recommendedTier}) — no user API keys collected.`,
+        : `Executed live on server-side Gemini tiers (${currentTier} vs. ${recommendedTier}). No user API keys collected.`,
   };
 }
 

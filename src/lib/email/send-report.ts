@@ -120,7 +120,7 @@ export async function sendReportEmail({
     `API Efficiency Grade: ${efficiencyGrade}`,
     `View & share your report: ${reportUrl}`,
     ``,
-    `— Meterline Audit`,
+    `Meterline Audit`,
   ].join("\n");
 
   const html = `

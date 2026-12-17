@@ -7,12 +7,11 @@ import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/600.css";
 import "@fontsource/jetbrains-mono/700.css";
 import "./globals.css";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "https://meterline-audit.vercel.app",
-  ),
-  title: "Meterline Audit — Free LLM Cost Optimizer",
+  metadataBase: new URL(getSiteUrl()),
+  title: "Meterline Audit | Free LLM Cost Optimizer",
   icons: { icon: "/icon.svg" },
   description:
     "Diagnose your LLM API spend in 30 seconds. See exact savings from model downgrades, routing, prompt caching, batching, and committed capacity.",

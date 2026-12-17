@@ -46,7 +46,7 @@ export function PlainEnglishBox({
 
       onExtracted(data.data.lines, data.data.inferredFields ?? {});
       setNotice(
-        "Fields extracted below. Any value marked 'Inferred' was estimated—review or edit before saving.",
+        "Fields extracted below. Any value marked 'Inferred' was estimated. Review or edit before saving.",
       );
     } catch {
       setNotice(
@@ -91,7 +91,7 @@ export function PlainEnglishBox({
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="tabular-nums text-xs text-zinc-700">
-            {text.length}/1500 chars · Pre-fills the form for review—all math
+            {text.length}/1500 chars · Pre-fills the form for review. All math
             stays 100% deterministic.
           </span>
           <button

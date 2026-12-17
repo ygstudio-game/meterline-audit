@@ -189,7 +189,7 @@ export async function parsePlainEnglishWorkload(
       fallback: true,
       reason: "spend_cap_reached",
       message:
-        "Daily AI parsing cap reached ($4.50/day circuit breaker). Use the manual form or 1-click presets below—all cost math is 100% deterministic.",
+        "Daily AI parsing cap reached ($4.50/day circuit breaker). Use the manual form or 1-click presets below. All cost math is 100% deterministic.",
     };
   }
 
