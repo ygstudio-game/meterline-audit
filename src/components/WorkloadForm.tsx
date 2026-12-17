@@ -58,16 +58,19 @@ function InferredBadge({ show }: { show: boolean }) {
 }
 
 function FieldTooltip({ label, text }: { label: string; text: string }) {
-  const [open, setOpen] = useState(false);
+  const [hoverOpen, setHoverOpen] = useState(false);
+  const [pinnedOpen, setPinnedOpen] = useState(false);
+  const open = hoverOpen || pinnedOpen;
 
   return (
     <span
       className="relative ml-1 inline-flex items-center align-middle"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onMouseEnter={() => setHoverOpen(true)}
+      onMouseLeave={() => setHoverOpen(false)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-          setOpen(false);
+          setHoverOpen(false);
+          setPinnedOpen(false);
         }
       }}
     >
@@ -75,9 +78,12 @@ function FieldTooltip({ label, text }: { label: string; text: string }) {
         type="button"
         aria-label={`Explain ${label}`}
         aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => setPinnedOpen((prev) => !prev)}
         onKeyDown={(e) => {
-          if (e.key === "Escape") setOpen(false);
+          if (e.key === "Escape") {
+            setHoverOpen(false);
+            setPinnedOpen(false);
+          }
         }}
         className="inline-flex h-6 w-6 items-center justify-center rounded-full text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 focus:outline-none focus:ring-2 focus:ring-emerald-700/40"
       >
