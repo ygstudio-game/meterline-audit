@@ -2,45 +2,37 @@
 
 ## 1. Ideal Customer Profile (ICP)
 
-- **Primary Buyer / Champion (Exact Job Title):** **Head of AI, VP of Engineering, or Founding Engineer**
-- **Company Stage & Size:** **Seed to Series B B2B SaaS or AI-native product teams** (10-120 employees) with at least one LLM feature in production.
-- **Spend & Stack Trigger:** Spending **$3,000-$50,000/month** across OpenAI, Anthropic, or Gemini because they picked a flagship model (`GPT-6.3 Astra`, `Claude Opus 5.5`) at launch and never revisited routing, prompt caching, or batching.
-- **Who We Do Not Target:** Hobbyists spending `< $50/mo` on personal API keys, or Fortune 500 enterprises locked into multi-year cloud marketplace commits (AWS Bedrock / Azure PTU) with dedicated FinOps teams.
+- **Primary Buyer (Exact Job Title):** **Head of AI, VP of Engineering, or Founding Engineer**
+- **Company Stage:** **Seed to Series B B2B SaaS or AI-native startups** (10-120 employees) running at least one LLM feature in production.
+- **Spend Trigger:** **$3,000-$50,000/month** across OpenAI, Anthropic, or Gemini after picking a flagship model (`GPT-6.3 Astra`, `Claude Opus 5.5`) at launch without revisiting routing, caching, or batching.
+- **Anti-Persona:** Hobbyists spending `< $50/mo`, or Fortune 500 teams locked into AWS Bedrock / Azure PTU marketplace commits.
+
+### The Moment They Need This Tool
+- **What just happened:** Monthly LLM API spend doubled after a feature launch, or the CTO asked why AI gross margin dropped before a board review.
+- **What they search for:** *"reduce OpenAI API bill"*, *"LLM prompt caching calculator"*, *"cheaper alternative to Claude Opus for classification"*, *"OpenAI batch API savings"*.
+
+### Where They Spend Time Online
+- **Communities & Discords:** Latent Space Discord, OpenAI Developer Forum, `r/LocalLLaMA`, `r/SaaS`, Hacker News (`Show HN`), IndieHackers.
+- **Newsletters:** *The Pragmatic Engineer*, *TLDR AI*, *Latent Space*, *Import AI*.
+- **X Lists:** AI infra builders sharing inference benchmarks and LLM cost teardowns.
 
 ---
 
 ## 2. $0-Budget Plan to Reach 100 Active Users in 30 Days
 
-**Goal:** 100 engineers or founders completing a full audit on `https://meterline-audit.vercel.app/` (and >= 25 saved/shared reports) within 30 days at **$0 paid ad spend**.
+**Goal:** 100 engineers/founders completing a full audit on `https://meterline-audit.vercel.app/` (and >= 25 saved reports) in 30 days at **$0 ad spend**.
 
-### Week 1 (Days 1-7): Direct Founder & AI-Engineer Outreach (Target: 25 Users)
-- **Channel:** Direct 1:1 outreach in developer Discords, IndieHackers, and LinkedIn/X DMs to builders who recently posted about rising OpenAI or Anthropic bills.
-- **Tactic:** Offer a 60-second cost teardown using their public architecture or CSV export, and send them a pre-built `/r/[slug]` audit receipt.
-- **Target:** 30 DMs/day -> 25 completed audits and 3-5 live 15-minute interviews.
+- **Week 1 (Direct Outreach, Target: 25 Users):** Send 30 personalized DMs/day on IndieHackers, LinkedIn, X, and developer Discords to builders discussing rising LLM bills; offer a 60-second teardown and pre-built `/r/[slug]` receipt.
+- **Week 2 (Show HN + Dev.to, Target: +35 Users):** Launch `Show HN: Meterline Audit - A deterministic 5-stage LLM cost calculator with zero double-counting` (`LAUNCH_POST.md`), leading with why naive calculators double-count `90% cache + 50% batch`.
+- **Week 3 (X Thread + Reddit, Target: +25 Users):** Publish the 6-post X thread and anonymized `/r/[slug]/opengraph-image` before/after breakdowns in `r/LocalLLaMA` and `r/SaaS`.
+- **Week 4 (Blog Embeds, Target: +15+ Users):** Partner with 5-10 AI engineering bloggers to drop `<script src="https://meterline-audit.vercel.app/embed.js"></script>` directly into cost-optimization posts.
 
-### Week 2 (Days 8-14): Show HN + Technical Tear-Down Post (Target: +35 Users)
-- **Channel:** Hacker News (`Show HN: Meterline Audit - A deterministic 5-stage LLM cost calculator with zero double-counting`) + Dev.to / Hashnode cross-post (`LAUNCH_POST.md`).
-- **Tactic:** Lead with the engineering problem: why naive calculators double-count `90% cache + 50% batch + downgrade = >100% off`, and how our 5-stage sequential engine + Mistral/Groq non-stacking rules avoid it.
-- **Target:** 350-600 page visits -> 35+ completed audits (using `Load Example Workload` and the interactive 60/40 calculator above the fold).
-
-### Week 3 (Days 15-21): X/Twitter Thread + Community Case Studies (Target: +25 Users)
-- **Channel:** X/Twitter 6-post launch thread (`LAUNCH_POST.md`) + `r/LocalLLaMA` / `r/SaaS` case-study posts.
-- **Tactic:** Share anonymized before/after Thermal Audit Receipts (`/r/[slug]/opengraph-image`) showing real savings breakdowns (for example, a RAG pipeline cut from `$4,800/mo` to `$1,420/mo`).
-- **Target:** 25+ completed audits and 10+ saved reports.
-
-### Week 4 (Days 22-30): Engineering Blog Embeds & Price Alerts (Target: +15+ Users)
-- **Channel:** Partner with 5-10 AI engineering bloggers and newsletter writers (Substack, Ghost, personal dev blogs).
-- **Tactic:** Give authors our 1-line `<script src="https://meterline-audit.vercel.app/embed.js"></script>` widget so readers can calculate model downgrade and caching savings inline without leaving the article.
-- **Target:** 15+ recurring weekly audits from embedded readers and organic shares.
+### What Good Week-1 Numbers Look Like
+- **25+ completed audits**, **>= 5 saved `/r/[slug]` reports** (`20%` save rate), **>= 2 high-savings (`>= $1,000/mo`) call requests**, and median time-to-first-result under 45 seconds.
 
 ---
 
 ## 3. The Meterline-Only Distribution Channel
 
-Meterline's distribution loop pairs two features built directly into the product:
-
-1. **PII-Free Shareable Audit Receipts (`/r/[slug]` + `1200x630` OG Card):**
-   - Engineers rarely share raw spreadsheets in `#eng-infra` Slack channels or CTO budget reviews. They can paste a `/r/[slug]` URL (with email and company stripped) that unfurls a clean receipt and Efficiency Grade (`A-F`) in Slack, Linear, or X.
-   - Every shared receipt includes a link back to run a fresh audit.
-2. **Automated Price-Change Alerts (`/api/cron/price-alerts`):**
-   - Whenever OpenAI, Anthropic, Gemini, Mistral, DeepSeek, or Groq updates token pricing in `src/lib/cost-engine/models.ts`, Meterline re-runs saved reports and emails subscribers when their optimized monthly bill shifts by `>= $5/mo` or `>= 5%`. That brings users back at the exact moment a provider price change makes switching or locking in Meterline's 20% committed capacity worthwhile.
+1. **PII-Free Shareable Receipts (`/r/[slug]` + `1200x630` OG Card):** Engineers drop a clean receipt URL (email/company stripped) into `#eng-infra` Slack channels and CTO reviews, with a 1-click link to run a fresh audit.
+2. **Automated Price-Change Alerts (`/api/cron/price-alerts`):** When provider rates change in `src/lib/cost-engine/models.ts`, Meterline re-runs saved reports and emails users whose optimized bill shifts by `>= $5/mo` or `>= 5%`.
