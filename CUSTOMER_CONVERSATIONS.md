@@ -1,4 +1,4 @@
-# Customer Conversations — Meterline Audit
+# Customer Conversations: Meterline Audit
 
 > [!IMPORTANT]
 > Real user feedback from three builders testing [meterline-audit.vercel.app](https://meterline-audit.vercel.app/). Undisclosed stack/spend details are marked explicitly as `Not disclosed`.
@@ -7,7 +7,7 @@
 
 ## 5 Interview Questions Used
 
-1. *"As you look at the top of the page, what do you think this tool does—and what's the first thing you want to click?"*
+1. *"As you look at the top of the page, what do you think this tool does, and what's the first thing you want to click?"*
 2. *"Try entering your real LLM workload (or uploading a usage CSV). Which field or label made you hesitate or guess?"*
 3. *"Looking at the savings breakdown and Efficiency Grade, what makes you trust or doubt those numbers?"*
 4. *"Would you actually apply the #1 copy-paste code fix or share the `/r/[slug]` receipt with your team? Why or why not?"*
@@ -15,8 +15,8 @@
 
 ---
 
-## Conversation 1 — Biswadev Saha
-- **Name / Role / Company Stage:** Biswadev Saha · Founder (first internship company)
+## Conversation 1: Biswadev Saha
+- **Name / Role / Company Stage:** Biswadev Saha, Founder (first internship company)
 - **Date:** 2026-12-18
 - **Current LLM Stack & Monthly Spend:** Not disclosed
 - **Direct Quotes:**
@@ -31,8 +31,8 @@
 
 ---
 
-## Conversation 2 — Aishwarya Jadhav
-- **Name / Role / Company Stage:** Aishwarya Jadhav · Senior College Alumna (PCCOE&R)
+## Conversation 2: Aishwarya Jadhav
+- **Name / Role / Company Stage:** Aishwarya Jadhav, Senior College Alumna (PCCOE&R)
 - **Date:** 2026-12-18
 - **Current LLM Stack & Monthly Spend:** Not disclosed
 - **Direct Quotes:**
@@ -47,8 +47,8 @@
 
 ---
 
-## Conversation 3 — Abhijeet Nemade
-- **Name / Role / Company Stage:** Abhijeet Nemade · Senior College Alumnus (PCCOE&R)
+## Conversation 3: Abhijeet Nemade
+- **Name / Role / Company Stage:** Abhijeet Nemade, Senior College Alumnus (PCCOE&R)
 - **Date:** 2026-12-18
 - **Current LLM Stack & Monthly Spend:** Not disclosed
 - **Direct Quotes:**
