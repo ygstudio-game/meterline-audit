@@ -372,6 +372,25 @@ export function DetailedAuditPanel({
 }: DetailedAuditPanelProps) {
   return (
     <div className="space-y-5">
+      <details className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-xs text-zinc-700">
+        <summary className="cursor-pointer font-semibold text-zinc-900">
+          Calculation methodology: how overlapping savings, quality, and latency are handled
+        </summary>
+        <ul className="mt-2.5 list-disc space-y-1.5 pl-4 leading-relaxed">
+          <li>
+            <strong>Zero double-counting:</strong> Each stage applies only to the remaining bill after the previous stage (Model Downgrade &rarr; Routing &rarr; Prompt Caching &rarr; Batch &rarr; Meterline 20%).
+          </li>
+          <li>
+            <strong>Quality &amp; latency guardrails:</strong>{" "}
+            <code className="font-mono text-zinc-900">Must stay frontier</code> never downgrades; easy-query routing (50% split) is disabled for{" "}
+            <code className="font-mono text-zinc-900">Agentic / Multi-step</code> workloads to avoid cache-switching penalties.
+          </li>
+          <li>
+            <strong>Realistic caching &amp; batching:</strong> Prompt caching assumes a 10:1 read-to-write ratio and requires at least 1,024 repeated prefix tokens. Batch discounts apply only to your async traffic % and never stack on cached tokens for Mistral or Groq.
+          </li>
+        </ul>
+      </details>
+
       <div className="space-y-4">
         {audit.lines.map((lineResult) => (
           <ModelComparisonTable key={lineResult.line.id} lineResult={lineResult} />

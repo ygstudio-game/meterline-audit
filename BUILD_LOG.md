@@ -56,9 +56,11 @@
 - Authored `GTM.md` (concrete Seed–Series B VP Eng / Head of AI ICP, $0-budget 100-user 30-day plan, and Meterline-only `/r/[slug]` + `<script>` embed + price-alert distribution loop).
 - Authored `UNIT_ECONOMICS.md` (committed-capacity spread + gateway fee ARPA of `$699/mo`, `90.1%` gross margin, `$750` PLG CAC, `24.0:1` LTV:CAC, and bottom-up `120`-customer path to `$1M ARR`).
 - Authored `METRICS.md` (North Star: weekly qualified `>= $1,000/mo` high-savings leads + 3 input metrics, explicitly rejecting DAU).
+- Recorded 3 real customer interviews in `CUSTOMER_CONVERSATIONS.md` (Biswadev Saha, Aishwarya Jadhav, Abhijeet Nemade) and shipped 3 feedback-driven UI improvements: inline CSV column schema hint (`WorkloadForm.tsx`), collapsible 5-stage calculation methodology & quality/latency guardrails (`ResultsView.tsx`), and SDK prerequisite + testing note (`FixSnippetCard.tsx`).
 **Learned:**
 - Mapping `graphify` god nodes (`WorkloadLine` at 22 edges, `getDb()` at 16, `calculateAudit()` at 13) confirmed zero circular dependencies and clean separation between deterministic calculation and DB/LLM adapters.
+- Even technical users hesitate on CSV uploads and code snippets unless expected column names, SDK dependencies, and overlapping-discount math rules are stated inline.
 **Stuck on:**
-- Waiting on 3 scheduled live user interviews to populate `CUSTOMER_CONVERSATIONS.md` with real quotes and product feedback.
+- None today.
 **Tomorrow:**
-- Log real interview notes/quotes in `CUSTOMER_CONVERSATIONS.md`, ship any UX fixes from user feedback, and draft `README.md` + `RETRO.md`.
+- Draft `README.md` and `RETRO.md`, re-verify live deployment + CI, and prepare final submission checklist.

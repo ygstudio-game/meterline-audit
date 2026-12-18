@@ -90,6 +90,12 @@ export function FixSnippetCard({
       <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-md bg-zinc-900 p-3 font-mono text-xs leading-relaxed text-zinc-200">
         <code>{activeSnippet.code}</code>
       </pre>
+
+      <p className="mt-2.5 text-xs text-zinc-400">
+        Prerequisite: official provider SDK (<code className="font-mono text-zinc-200">openai</code>,{" "}
+        <code className="font-mono text-zinc-200">@anthropic-ai/sdk</code>, or{" "}
+        <code className="font-mono text-zinc-200">@google/genai</code>). Test in staging or compare outputs in Live Spot-Check below before deploying.
+      </p>
     </div>
   );
 }

@@ -324,6 +324,14 @@ export function WorkloadForm({
         </div>
       </div>
 
+      <p className="mt-2 text-xs text-zinc-600">
+        Required fields are marked inline. CSV import accepts OpenAI (
+        <code className="font-mono text-zinc-800">num_model_requests</code>,{" "}
+        <code className="font-mono text-zinc-800">input_tokens</code>) and Anthropic (
+        <code className="font-mono text-zinc-800">usage_input_tokens_no_cache</code>)
+        exports.
+      </p>
+
       {csvStatus ? (
         <div
           role="status"
