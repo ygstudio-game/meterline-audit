@@ -48,3 +48,17 @@
 - Needed to bump `/api/parse-workload` `maxDuration = 60` and switch primary intake to `gemini-3.1-flash-lite` after Vercel's default 10s serverless timeout triggered fallback during live E2E.
 **Tomorrow:**
 - Draft `GTM.md`, `UNIT_ECONOMICS.md`, and `METRICS.md`, and conduct real 10–15 min user interviews for `CUSTOMER_CONVERSATIONS.md`.
+
+## Day 4 — 2026-12-18
+**Hours worked:** 2
+**Shipped today:**
+- Ran a `/graphify src` dependency & community audit (`235` nodes, `565` edges, `8` communities, `0` import cycles) and a line-by-line code verification across the 5-stage cost engine (`calculator.ts`), PII isolation (`public-report.ts`), spend-cap/rate-limit guards, and all API routes.
+- Authored `GTM.md` (concrete Seed–Series B VP Eng / Head of AI ICP, $0-budget 100-user 30-day plan, and Meterline-only `/r/[slug]` + `<script>` embed + price-alert distribution loop).
+- Authored `UNIT_ECONOMICS.md` (committed-capacity spread + gateway fee ARPA of `$699/mo`, `90.1%` gross margin, `$750` PLG CAC, `24.0:1` LTV:CAC, and bottom-up `120`-customer path to `$1M ARR`).
+- Authored `METRICS.md` (North Star: weekly qualified `>= $1,000/mo` high-savings leads + 3 input metrics, explicitly rejecting DAU).
+**Learned:**
+- Mapping `graphify` god nodes (`WorkloadLine` at 22 edges, `getDb()` at 16, `calculateAudit()` at 13) confirmed zero circular dependencies and clean separation between deterministic calculation and DB/LLM adapters.
+**Stuck on:**
+- Waiting on 3 scheduled live user interviews to populate `CUSTOMER_CONVERSATIONS.md` with real quotes and product feedback.
+**Tomorrow:**
+- Log real interview notes/quotes in `CUSTOMER_CONVERSATIONS.md`, ship any UX fixes from user feedback, and draft `README.md` + `RETRO.md`.
