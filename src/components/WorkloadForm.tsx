@@ -586,7 +586,7 @@ export function WorkloadForm({
                     </label>
                     <FieldTooltip
                       label="Repeated Prefix Percentage"
-                      text="Portion of your input (system prompt, docs, examples) identical across calls. Unlocks 50–90% prompt caching discounts when ≥ 1,024 tokens."
+                      text="Portion of your input (system prompt, docs, examples) identical across calls. Enables 50-90% prompt caching discounts when ≥ 1,024 tokens."
                     />
                     <InferredBadge show={inferred.has("repeatedPrefixPct")} />
                   </div>

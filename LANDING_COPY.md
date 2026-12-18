@@ -5,7 +5,7 @@
 - **Hero Headline (6 words):**
   > Stop overpaying 60% on LLM APIs.
 - **Subheadline (22 words):**
-  > Audit your monthly spend across OpenAI, Anthropic, Gemini, Mistral, DeepSeek, and Groq—with zero double-counting and deterministic 5-stage math.
+  > Audit your monthly spend across OpenAI, Anthropic, Gemini, Mistral, DeepSeek, and Groq with zero double-counting and deterministic 5-stage math.
 - **Primary CTA:**
   > Save & Copy Share Link →
 - **Secondary Cold-Start Action (Top Bar):**
@@ -42,8 +42,8 @@
 2. **Do you use an LLM to calculate my bill?**
    No. An LLM is used **only** if you choose to type a plain-English description to pre-fill the form (with `Inferred` badges for review) or run the optional Live Spot-Check. Every dollar figure is 100% deterministic TypeScript.
 3. **What data do you store? Are my prompts or email exposed on share links?**
-   We never ask for or store your production prompts. When you save a shareable report (`/r/[slug]`), only the sanitized workload parameters and cost breakdown are stored in Postgres—your email, company name, and role are stripped from public report URLs and OpenGraph images.
+   We never ask for or store your production prompts. When you save a shareable report (`/r/[slug]`), only the sanitized workload parameters and cost breakdown are stored in Postgres. Your email, company name, and role are stripped from public report URLs and OpenGraph images.
 4. **Is it safe to paste my own API key in Live Spot-Check?**
    You don't need to paste any key to use the built-in Gemini tier comparison. If you optionally enter your own key in the BYOK panel, it stays in React component memory for that request and is never saved to `localStorage`, database tables, or logs.
 5. **How does Meterline actually deliver the extra 20% discount?**
-   Meterline pools committed-use API capacity across providers and pairs it with a smart routing gateway—passing a 20% committed-capacity discount on top of model right-sizing, caching, and batching.
+   Meterline pools committed-use API capacity across providers and pairs it with a smart routing gateway, passing a 20% committed-capacity discount on top of model right-sizing, caching, and batching.

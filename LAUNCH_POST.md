@@ -4,9 +4,9 @@
 
 **Title:** Show HN: Meterline Audit – A deterministic 5-stage LLM cost calculator (no double-counting)
 
-Most LLM cost calculators make one of two mistakes: either they multiply raw token counts by list prices and stop there, or they add up every discount in isolation—claiming 90% prompt caching *plus* 50% batching *plus* a model downgrade *plus* committed capacity, resulting in impossible savings over 100%.
+Most LLM cost calculators make one of two mistakes: either they multiply raw token counts by list prices and stop there, or they add up every discount in isolation (claiming 90% prompt caching *plus* 50% batching *plus* a model downgrade *plus* committed capacity) and end up with impossible savings over 100%.
 
-We built **Meterline Audit** to fix that. You can describe your workload in plain English, upload an OpenAI or Anthropic usage CSV, or edit each job directly, and get an itemized savings receipt in under 30 seconds—with **100% deterministic TypeScript math**.
+We built **Meterline Audit** to fix that. You can describe your workload in plain English, upload an OpenAI or Anthropic usage CSV, or edit each job directly, and get an itemized savings receipt in under 30 seconds using **100% deterministic TypeScript math**.
 
 ### How the 5-Stage Zero-Double-Counting Engine Works
 
@@ -15,7 +15,7 @@ Every dollar saved is calculated sequentially against the remaining spend from t
 1. **Model Downgrade & Smart Routing:** Maps each `(task_type, quality_bar)` to verified Dec 2026 model tiers across OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq. For chat and RAG workloads with `"Good enough is fine"`, we apply a conservative 50% easy-query routing split (grounded in `lm-sys/RouteLLM` findings) while keeping `agentic_multi_step` sessions sticky to avoid KV cache-switching penalties.
 2. **Long-Context Rate Resolution:** Applies provider long-context multipliers (such as OpenAI `>272K` or Claude Haiku `>100K` tiers) to the baseline before calculating savings.
 3. **Prompt Caching (Input Only + Break-Even Guard):** Checks whether `avgInputTokens × repeatedPrefixPct >= minCacheTokens` (e.g. `1,024` tokens). If a system prompt is too short to qualify for caching, the engine reports `$0.00` instead of inventing fake savings.
-4. **Batch / Off-Peak Pricing (Stackability-Aware):** Applies 50% Batch or DeepSeek Off-Peak discounts only to non-urgent traffic—and respects provider rules where Mistral and Groq do not stack batching on top of cached tokens.
+4. **Batch / Off-Peak Pricing (Stackability-Aware):** Applies 50% Batch or DeepSeek Off-Peak discounts only to non-urgent traffic, and respects provider rules where Mistral and Groq do not stack batching on top of cached tokens.
 5. **Meterline Committed Capacity (-20%):** Applied last on the remaining optimized bill.
 
 ### Built for Engineers to Verify, Not Guess
