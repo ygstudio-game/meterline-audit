@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, Code2, Share2, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { Check, Code2, ExternalLink, Share2, Sparkles } from "lucide-react";
 import { calculateAudit } from "@/lib/cost-engine";
 import type { WorkloadLine } from "@/lib/cost-engine/types";
 import { WORKLOAD_PRESETS } from "@/lib/intake/presets";
@@ -295,23 +296,32 @@ export function MeterlineClientApp({
             Built by Meterline · No login required · Email &amp; company are
             stripped from public share links.
           </span>
-          <button
-            type="button"
-            onClick={copyEmbedScript}
-            className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
-          >
-            {embedCopied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                Copied &lt;script&gt; Tag
-              </>
-            ) : (
-              <>
-                <Code2 className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                Embed Widget (&lt;script&gt;)
-              </>
-            )}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/embed-demo"
+              className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+            >
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              Live Embed Demo
+            </Link>
+            <button
+              type="button"
+              onClick={copyEmbedScript}
+              className="btn-press inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+            >
+              {embedCopied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                  Copied &lt;script&gt; Tag
+                </>
+              ) : (
+                <>
+                  <Code2 className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                  Embed Widget (&lt;script&gt;)
+                </>
+              )}
+            </button>
+          </div>
         </footer>
       </main>
     </>
