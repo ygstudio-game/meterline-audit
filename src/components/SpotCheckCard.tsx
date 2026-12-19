@@ -303,9 +303,9 @@ export function SpotCheckCard({ lines }: SpotCheckCardProps) {
             </div>
 
             <p className="text-xs text-zinc-700">
-              Keys stay in React memory only and are never saved, persisted, or
-              logged. Leave blank for any provider to use the built-in Gemini
-              tier demo.
+              Server only holds a Gemini demo key; paste your own provider key
+              above to run non-Gemini models directly. Keys stay in React memory
+              only and are never saved, persisted, or logged.
             </p>
           </div>
         ) : null}

@@ -330,15 +330,43 @@ export async function runLiveSpotCheck(
         : rightSettled.status === "rejected"
           ? String(rightSettled.reason)
           : "";
+    console.error("Live Spot-Check upstream error:", rawErr);
+
+    const statusMatch = rawErr.match(/HTTP\s+(\d{3})/i);
+    const httpCode = statusMatch?.[1];
     let message =
-      "Live Spot-Check timed out or upstream model returned an error. Try again shortly.";
+      "Upstream API error or network failure. This is an upstream provider limit/error, not a calculator bug. Try again or paste your own BYOK key above.";
+
     if (rawErr.includes("401") || rawErr.includes("403")) {
       message =
         "Provider rejected your BYOK key (HTTP 401/403). Check the key or leave BYOK blank to use the built-in Gemini demo.";
     } else if (rawErr.includes("404")) {
       message =
         "Model ID not found on your BYOK account (HTTP 404). Enter an active Model ID Override in the BYOK panel.";
+    } else if (
+      rawErr.includes("429") ||
+      rawErr.toLowerCase().includes("rate limit") ||
+      rawErr.includes("RESOURCE_EXHAUSTED")
+    ) {
+      message =
+        "Upstream API rate limit or free-tier quota exceeded (HTTP 429). Wait a few seconds and retry, or paste your own API key in the BYOK panel.";
+    } else if (
+      httpCode === "500" ||
+      httpCode === "502" ||
+      httpCode === "503"
+    ) {
+      message = `Upstream AI provider is temporarily overloaded (HTTP ${httpCode}). Try again shortly or paste your own API key in the BYOK panel.`;
+    } else if (
+      rawErr.includes("AbortError") ||
+      rawErr.toLowerCase().includes("aborted") ||
+      rawErr.toLowerCase().includes("timeout")
+    ) {
+      message =
+        "Upstream model request timed out after 45s. Try a shorter prompt or paste your own API key in the BYOK panel.";
+    } else if (httpCode) {
+      message = `Upstream AI provider returned HTTP ${httpCode} (API usage/request limit). Try again or paste your own API key in the BYOK panel.`;
     }
+
     return {
       ok: false,
       reason: "upstream_error",
@@ -394,9 +422,11 @@ export async function runLiveSpotCheck(
       ),
     },
     note:
-      hasCurrentByok || hasRecByok
-        ? `Executed live (${currentTier} vs. ${recommendedTier}). User-provided keys are memory-only and never saved or logged.`
-        : `Executed live on server-side Gemini tiers (${currentTier} vs. ${recommendedTier}). No user API keys collected.`,
+      hasCurrentByok && hasRecByok
+        ? `Executed live via your BYOK keys (${currentTier} vs. ${recommendedTier}). User-provided keys are memory-only and never saved or logged.`
+        : hasCurrentByok || hasRecByok
+          ? `Executed live (${currentTier} vs. ${recommendedTier}). Providers without a BYOK key ran on the server Gemini demo key. User keys stay in memory only.`
+          : `Server only holds a Gemini demo key, so this ran on ${currentTier} vs. ${recommendedTier} (priced at ${currentCatalog?.name ?? input.currentModelId} vs. ${recCatalog?.name ?? input.recommendedModelId}). Paste your own API keys above to run those models directly.`,
   };
 }
 
