@@ -76,3 +76,16 @@
 - Waiting to record and link the 2-minute demo video in `README.md` before final submission.
 **Tomorrow:**
 - Record and link the demo video in `README.md`, run final live + GitHub Actions CI checks, and add the Day 6 `BUILD_LOG.md` entry before submitting.
+
+## Day 6 — 2026-12-20
+**Hours worked:** 2
+**Shipped today:**
+- Improved Live Spot-Check error reporting in `runner.ts` (`429` quota, `5xx` overload, `45s` timeout) and clarified server Gemini demo vs. memory-only BYOK messaging in `SpotCheckCard.tsx`.
+- Added `/embed-demo` (`EmbedScriptSlot.tsx`) showing the 1-line `<script>` widget running live inside an example engineering blog post, linked from the footer.
+- Recorded the 2-minute Loom walkthrough and added it to `README.md`, ran full end-to-end verification across all 6 MVP features and bonus features on production, and confirmed green CI on `main`.
+**Learned:**
+- Surface-level error messages like `"upstream error"` confuse testers into thinking the app failed; distinguishing `429`, `5xx`, and `45s` timeouts makes API limits immediately obvious.
+**Stuck on:**
+- None. Ready for final Round 1 submission.
+**Tomorrow:**
+- Submit the public GitHub repo URL and live Vercel URL before the 11:59 PM IST deadline.

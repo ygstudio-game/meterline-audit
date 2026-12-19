@@ -1,7 +1,7 @@
 # Meterline Audit: Deterministic LLM Cost Optimizer
 
 **Live App:** [https://meterline-audit.vercel.app/](https://meterline-audit.vercel.app/)  
-**Demo Video:** *[Add 2-minute Loom/YouTube demo link before final Google Form submission]*
+**Demo Video:** [Watch 2-Minute Walkthrough on Loom](https://www.loom.com/share/edc80519f2104528aea98fc3520538a3)
 
 **Meterline Audit** is a free, no-login LLM API cost analyzer built for engineering leads, founders, and AI engineers running production workloads across OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and Groq. Visitors can describe their stack in plain English, upload an OpenAI or Anthropic usage CSV, or edit workload lines directly to get an itemized 5-stage savings breakdown with zero double-counting, a copy-paste code fix, and a PII-free shareable `/r/[slug]` audit receipt.
 
