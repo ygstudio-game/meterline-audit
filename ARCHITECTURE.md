@@ -78,3 +78,13 @@ Each `WorkloadLine` passes through **5 sequential stages** where each lever oper
 - **Neon Serverless HTTP (`drizzle-orm/neon-http`) over TCP pooling:** Avoids cold-start connection exhaustion on Vercel Serverless Functions in exchange for single-statement HTTP queries (ideal for independent rate-limit, spend-cap, and report writes).
 - **Deterministic Client + Server Engine vs. Server-Only Math:** Sharing `src/lib/cost-engine` with the browser powers 60fps What-If sliders and instant preview on load, while `/api/calculate` recomputes and persists authoritative snapshots in Postgres.
 - **CSV Import on Client (`csv-import.ts`) vs. Server Upload:** Parsing OpenAI and Anthropic Console CSVs in the browser avoids uploading raw usage logs to the server and requires zero backend storage for sensitive telemetry.
+
+---
+
+## 6. What We Would Change to Handle 10,000 Reports a Day
+
+At `10,000` reports/day (`~7` reports/min avg, `~50+` reports/min peak), deterministic cost math (`calculateAudit`) still runs in `< 1 ms` per request, so scaling bottlenecks sit in Postgres writes, rate limiting, and LLM intake:
+1. **Move IP Rate Limiting to Upstash Redis:** Replace `rate_limits` Postgres upserts with atomic Redis `INCR` + `EXPIRE` sliding windows so high-volume bursts never contend on Postgres rows.
+2. **Partition or Archive `reports` & Add CDN Caching on `/r/[slug]`:** Serve immutable `/r/[slug]` pages and `opengraph-image` responses with `Cache-Control: public, s-maxage=86400` behind Vercel's edge cache, cutting repeat DB reads by `>90%`.
+3. **Queue Price-Change Alerts:** Replace the single `limit(50)` sweep in `/api/cron/price-alerts` with a batched queue (e.g. Inngest / QStash) so thousands of subscribers receive alert emails within provider rate limits.
+4. **Separate LLM Budget Pool / Caching:** Hash normalized plain-English intake prompts in Redis (short TTL, zero PII) to avoid duplicate LLM calls on repeated example queries, and scale the daily spend cap with revenue.
