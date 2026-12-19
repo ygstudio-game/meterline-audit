@@ -64,3 +64,15 @@
 - None today.
 **Tomorrow:**
 - Draft `README.md` and `RETRO.md`, re-verify live deployment + CI, and prepare final submission checklist.
+
+## Day 5 — 2026-12-19
+**Hours worked:** 1
+**Shipped today:**
+- Finalized `RETRO.md` (all 5 retrospective questions, 150–175 words each, covering the serverless intake timeout, React 19 SVG hydration `#418`, `@fontsource` CI fix, intake prompt evolution, AI tool usage, and self-ratings).
+- Verified all 14 required root files are present and aligned with the assignment rubric, and reached 5 distinct calendar commit days (`2026-12-15` through `2026-12-19`).
+**Learned:**
+- Keeping `RETRO.md` answers grounded in specific bug root causes and actual file/symbol names makes trade-offs concrete rather than generic.
+**Stuck on:**
+- Waiting to record and link the 2-minute demo video in `README.md` before final submission.
+**Tomorrow:**
+- Record and link the demo video in `README.md`, run final live + GitHub Actions CI checks, and add the Day 6 `BUILD_LOG.md` entry before submitting.
